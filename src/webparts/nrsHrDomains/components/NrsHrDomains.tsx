@@ -8,13 +8,15 @@ const TYPES = {
   policies: 'Policies',
   procedures: 'Procedures',
   forms: 'Forms',
-  guides: 'Guides and checklists'
+  guides: 'Guides and checklists',
+  resources: 'Resources' // must match the PolicyType choice value in the library
 };
 
 const BADGE: { [k: string]: string } = {
   [TYPES.procedures]: 'Procedure',
   [TYPES.forms]: 'Form',
-  [TYPES.guides]: 'Guide'
+  [TYPES.guides]: 'Guide',
+  [TYPES.resources]: 'Resource'
 };
 
 const stripExt = (n: string): string => n.replace(/\.[^/.]+$/, '');
@@ -147,7 +149,7 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
             )}
             <p>
               This domain holds {policies.length} {policies.length === 1 ? 'policy' : 'policies'}.
-              Use the sections below to reach the policies, procedures, forms and guidance for {title}.
+              Use the sections below to reach the policies, procedures, forms, guidance and resources for {title}.
             </p>
           </div>
         </section>
@@ -162,7 +164,6 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
             </h2>
             <div className="policies-grid">
               {policies.map(p => (
-                // <a key={p.Id} href={p.FileRef} className="policy-card" target="_blank" rel="noreferrer" data-interception="off">
                 <a
                   key={p.Id}
                   href={`${policyPage}?policyId=${p.Id}`}
@@ -179,10 +180,6 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
                   </div>
                   <div className="policy-content">
                     <h3 className="policy-title">{p.Title || stripExt(p.FileLeafRef)}</h3>
-                    {/* <span className="open-policy">
-                      Open policy
-                      <svg viewBox="0 0 10 10"><path d="M3 1L8 5L3 9Z"></path></svg>
-                    </span> */}
                   </div>
                 </a>
               ))}
@@ -191,11 +188,12 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
         )}
       </main>
 
-      {/* Procedures / Forms / Guides */}
+      {/* Procedures / Forms / Guides / Resources */}
       <div className="resources-container">
         <ResourceSection title="Procedures" docs={by(TYPES.procedures)} siteUrl={siteUrl} />
         <ResourceSection title="Forms" docs={by(TYPES.forms)} siteUrl={siteUrl} />
         <ResourceSection title="Guides and checklists" docs={by(TYPES.guides)} siteUrl={siteUrl} />
+        <ResourceSection title="Resources" docs={by(TYPES.resources)} siteUrl={siteUrl} />
       </div>
 
       {/* FAQ, related, Ask HR */}
@@ -236,15 +234,10 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
                   </div>
                   <div className="card-content">
                     <h3>{r.Title}</h3>
-                    {domainUrl ? (
-                      <a href={domainUrl} className="red-link" data-interception="off">
-                        Open domain <i className="fa-solid fa-caret-right"></i>
-                      </a>
-                    ) : (
-                      <span className="red-link" style={{ opacity: 0.5 }}>
-                        Open domain <i className="fa-solid fa-caret-right"></i>
-                      </span>
-                    )}
+                    {/* span, not <a>: the whole card is already a link */}
+                    <span className="red-link" style={domainUrl ? undefined : { opacity: 0.5 }}>
+                      Open domain <i className="fa-solid fa-caret-right"></i>
+                    </span>
                   </div>
                 </a>
               );
@@ -268,23 +261,30 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
 
         <section className="bottom-grid">
           <a style={{ textDecoration: 'none', color: 'inherit' }} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx" className="bottom-card">
-            <div className="icon-box"> <svg className="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5"></path>
-              <circle cx="12" cy="17" r=".6" fill="currentColor"></circle>
-            </svg></div>
+            <div className="icon-box">
+              <svg className="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5"></path>
+                <circle cx="12" cy="17" r=".6" fill="currentColor"></circle>
+              </svg>
+            </div>
             <div className="bottom-content">
               <h3>FAQs and Knowledge Base</h3>
               <p>Quick answers for this area of HR.</p>
-              <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx" className="bottom-link">Go to FAQs <i className="fa-solid fa-caret-right"></i></a>
+              <span className="bottom-link">Go to FAQs <i className="fa-solid fa-caret-right"></i></span>
             </div>
           </a>
           <a style={{ textDecoration: 'none', color: 'inherit' }} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="bottom-card">
-            <div className="icon-box"><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5h14v12H8l-3 3z"></path><path d="M9 9h6M9 12h4"></path></svg></div>
+            <div className="icon-box">
+              <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <path d="M5 5h14v12H8l-3 3z"></path>
+                <path d="M9 9h6M9 12h4"></path>
+              </svg>
+            </div>
             <div className="bottom-content">
               <h3>Ask HR</h3>
               <p>Raise a query through the People Service Portal.</p>
-              <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="bottom-link">Ask HR <i className="fa-solid fa-caret-right"></i></a>
+              <span className="bottom-link">Ask HR <i className="fa-solid fa-caret-right"></i></span>
             </div>
           </a>
         </section>

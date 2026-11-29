@@ -344,7 +344,7 @@
     width: 100%;
     max-width: 1156px;
     margin: 0 auto;
-    padding: 24px 15px 30px;
+    padding: 24px 0px 30px;
 }
 
 /* Sections */
@@ -661,7 +661,7 @@
     color: #ffffff;
     border-radius: 8px;
     min-height: 95px;
-    padding: 20px 26px;
+    padding: 0px 26px;
     margin-bottom: 34px;
 
     display: flex;
