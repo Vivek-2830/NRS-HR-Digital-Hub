@@ -1,3 +1,10 @@
+@import url('https://fonts.cdnfonts.com/css/tahoma');
+
+:root {
+      font-family: 'Tahoma', sans-serif !important;                                            
+}
+
+
 .nrsHrDomains {
     height: 219px;
     position: relative;
@@ -18,7 +25,7 @@
             #f1d5d2 65%,
             #e5e8e9 100%);
 
-    font-family: Arial, Helvetica, sans-serif;
+    /* font-family: Arial, Helvetica, sans-serif; */
     box-sizing: border-box;
 }
 

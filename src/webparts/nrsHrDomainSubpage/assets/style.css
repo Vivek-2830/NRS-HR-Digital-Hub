@@ -1,4 +1,11 @@
-  :root {
+@import url('https://fonts.cdnfonts.com/css/tahoma');
+
+:root {
+      font-family: 'Tahoma', sans-serif !important;                                            
+}
+
+
+:root {
     --red: #c00000;
     --red-dark: #8a0000;
     --red-tint: #fbe3e3;
@@ -8,7 +15,7 @@
     --muted: #605e5c;
     --line: #e1dfdd;
     --chip: #f3f2f1;
-    --font: Tahoma, Verdana, Geneva, sans-serif;
+    /* --font: Tahoma, Verdana, Geneva, sans-serif; */
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -77,7 +84,7 @@
             #f1d5d2 65%,
             #e5e8e9 100%);
 
-    font-family: Arial, Helvetica, sans-serif;
+    /* font-family: Arial, Helvetica, sans-serif; */
     box-sizing: border-box;
 }
 
@@ -353,7 +360,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    /* font-family: Arial, sans-serif; */
 }
 
 .hr-card {

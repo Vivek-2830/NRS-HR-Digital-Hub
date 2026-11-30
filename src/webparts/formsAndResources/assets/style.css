@@ -25,7 +25,7 @@
             #f1d5d2 65%,
             #e5e8e9 100%);
 
-    font-family: Arial, Helvetica, sans-serif;
+    /* font-family: Arial, Helvetica, sans-serif; */
     box-sizing: border-box;
 }
 
@@ -410,7 +410,7 @@ td a:hover {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
     box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    /* font-family: Arial, sans-serif; */
 }
 
 .hr-card {

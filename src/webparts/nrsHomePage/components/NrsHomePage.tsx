@@ -62,7 +62,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
               </h1>
 
               <p className="hr-description">
-                {this.props.HRPolicieSource || 'Find what you need quickly. Search the Hub, browse by HR domain, or open the full A to Z of policies.'}
+                {this.props.HRPolicieSource || 'Find what you need quickly. Search the Hub, browse by HR domain, or open the full A to Z of policies'}
               </p>
             </div>
 
@@ -83,7 +83,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
 
             <h1>
               Everything you need to know about working at the Service, in
-              one place.
+              one place
             </h1>
 
             <p className="hr-desc">
@@ -91,7 +91,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
               policy for every stage of your career. The Hub brings all of it
               together, written in plain language and kept up to date. Take a few
               minutes to explore the policies that shape your working life, so
-              you always know your rights, your responsibilities, and where to turn.
+              you always know your rights, your responsibilities, and where to turn
             </p>
 
 
@@ -116,7 +116,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
 
             <h2>Explore the Hub</h2>
 
-            <p className="hr-explore-description">Seven ways into the Hub, whatever you came to do.</p>
+            <p className="hr-explore-description">Seven ways into the Hub, whatever you came to do</p>
 
             <div className="hr-card-grid">
 
@@ -347,7 +347,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
               <h2>A policy for every stage of your journey</h2>
               <p>
                 Wherever you are in your career at the Service, there is guidance to help.
-                Explore the stage that matters to you now.
+                Explore the stage that matters to you now
               </p>
             </div>
 
@@ -456,7 +456,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
               </svg>
 
               <span>
-                Standards of conduct, fair treatment, leave and inclusion apply at every stage of your journey.
+                Standards of conduct, fair treatment, leave and inclusion apply at every stage of your journey
               </span>
             </div>
 
@@ -476,7 +476,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
             </div>
 
             <p className="hr-section-description">
-              The twelve HR domains organise the Hub. Open a domain to see every policy it holds.
+              The twelve HR domains organise the Hub. Open a domain to see every policy it holds
             </p>
 
             <div className="hr-domain-grid">
@@ -684,7 +684,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
             </div>
 
             <p className="hr-section-description">
-              The latest policies to be approved or revised on the Hub.
+              {/* The latest policies to be approved or revised on the Hub */}
             </p>
 
             <div className="hr-recent-grid">
@@ -797,7 +797,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
                 <h3>HR Policies A to Z</h3>
                 <p>
                   Every NRS HR policy in one alphabetical list,
-                  each linking straight to its policy page.
+                  each linking straight to its policy page
                 </p>
               </div>
             </div>

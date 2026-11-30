@@ -1,3 +1,10 @@
+@import url('https://fonts.cdnfonts.com/css/tahoma');
+
+:root {
+      font-family: 'Tahoma', sans-serif !important;                                            
+}
+
+
 .nrsHrDomains {
     height: 219px;
     position: relative;
@@ -18,7 +25,7 @@
             #f1d5d2 65%,
             #e5e8e9 100%);
 
-    font-family: Arial, Helvetica, sans-serif;
+    /* font-family: Arial, Helvetica, sans-serif; */
     box-sizing: border-box;
 }
 
@@ -121,7 +128,7 @@
     max-width: 1156px;
     margin: 0 auto;
     padding: 14px 0 30px;
-    font-family: "Segoe UI", Arial, sans-serif;
+    /* font-family: "Segoe UI", Arial, sans-serif; */
     color: #171717;
     box-sizing: border-box;
 }
@@ -354,7 +361,7 @@
     max-width: 1156px;
     margin: 0 auto;
     padding: 15px 0 35px;
-    font-family: "Segoe UI", Arial, sans-serif;
+    /* font-family: "Segoe UI", Arial, sans-serif; */
     color: #171717;
     box-sizing: border-box;
 }

@@ -1,3 +1,10 @@
+@import url('https://fonts.cdnfonts.com/css/tahoma');
+
+:root {
+      font-family: 'Tahoma', sans-serif !important;                                            
+}
+
+
 /* Main header */
 .main-header {
     width: 100%;

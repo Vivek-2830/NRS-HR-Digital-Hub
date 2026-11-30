@@ -219,7 +219,7 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
           </div>
         </section>
 
-        <section className="related-section">
+        {/* <section className="related-section">
           <h2 className="section-title">
             <i className="fa-solid fa-arrow-right-arrow-left red-icon"></i>
             Related HR processes
@@ -234,7 +234,6 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
                   </div>
                   <div className="card-content">
                     <h3>{r.Title}</h3>
-                    {/* span, not <a>: the whole card is already a link */}
                     <span className="red-link" style={domainUrl ? undefined : { opacity: 0.5 }}>
                       Open domain <i className="fa-solid fa-caret-right"></i>
                     </span>
@@ -243,7 +242,7 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
               );
             })}
           </div>
-        </section>
+        </section> */}
 
         <section className="ask-hr-banner">
           <div className="banner-left">
