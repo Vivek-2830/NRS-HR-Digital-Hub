@@ -476,7 +476,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
             </div>
 
             <p className="hr-section-description">
-              The twelve HR domains organise the Hub. Open a domain to see every policy it holds
+              The thirteen HR domains organise the Hub. Open a domain to see every policy it holds
             </p>
 
             <div className="hr-domain-grid">
