@@ -940,7 +940,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
 
           <div className="quick-links">
 
-            <a style={{textDecoration:'none'}} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx"  className="quick-card">
+            <a style={{textDecoration:'none'}} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx"  className="quick-card">
 
               <div className="quick-icon">
                 <span className="question-icon">?</span>
