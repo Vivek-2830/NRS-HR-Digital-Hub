@@ -14,7 +14,7 @@ export interface IAskHrState {
 export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
 
   constructor(props: IAskHrProps, state: IAskHrState) {
-  
+
     super(props);
 
     this.state = {
@@ -65,7 +65,7 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
 
             <div className="ask-hr-banner">
               <div className="banner-icon">
-                <span><img src={require('../assets/Ask.png')}/></span>
+                <span><img src={require('../assets/Ask.png')} /></span>
               </div>
 
               <div className="banner-content">
@@ -77,7 +77,7 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
 
               <a href={this.props.ServicePortalLink || "#"} className="portal-button">
                 Open the People Service Portal
-                <span><img src={require('../assets/Next.png')}/></span>
+                <span><img src={require('../assets/Next.png')} /></span>
               </a>
             </div>
 
@@ -87,13 +87,23 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
               <div className="contact-grid">
 
                 {
-                  this.state.ReachOutDetails.length > 0 && this.state.ReachOutDetails.map((item: any) => {
+                  this.state.ReachOutDetails.length > 0 &&
+                  this.state.ReachOutDetails.map((item: any, index: number) => {
                     return (
-                      <div className="contact-card">
-                        <div className="card-icon"><img src={item.Icon} /></div>
+                      <div className="contact-card" key={index}>
+                        <div className="card-icon">
+                          <img src={item.Icon} alt={item.Title} />
+                        </div>
                         <h3>{item.Title}</h3>
                         <p>{item.Description}</p>
-                        <a href="#">{item.ContactType}</a>
+
+                        <a
+                          href={`mailto:${item.ContactType}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {item.ContactType}
+                        </a>
                       </div>
                     );
                   })
@@ -175,7 +185,7 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
 
   public async getReachOutDetails() {
     const waysout = await sp.web.lists.getByTitle("Other Ways to Ask HR").items.select(
-      "ID","Title","Description","ContactType","Icon"
+      "ID", "Title", "Description", "ContactType", "Icon"
     ).expand("AttachmentFiles").get();
 
     const AllData = waysout.map((item: any) => ({
@@ -191,7 +201,7 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
 
   public async getWhatToExpactDetails() {
     const response = await sp.web.lists.getByTitle("What to expect").items.select(
-      "ID","Servicetier","Whatitcovers","Responsestandard"
+      "ID", "Servicetier", "Whatitcovers", "Responsestandard"
     ).get();
 
     const AllData = response.map((item: any) => ({
