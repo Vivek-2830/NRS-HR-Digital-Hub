@@ -256,6 +256,22 @@
     color: #605E5C;
 }
 
+.faq-Knowledgeheading h1{
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #171717;
+    margin-top: 35px;
+}
+
+.Knowheading-line {
+    width: 64px;
+    height: 4px;
+    background: #c9000b;
+    border-radius: 5px;
+    margin-bottom: 25px;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .faq-container {

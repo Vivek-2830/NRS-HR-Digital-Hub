@@ -10,6 +10,7 @@ export interface IFaQsAndKnowledgeState {
   FAQsDetailsData: any;
   DefinitionsData: any;
   KnowledgearticleData: any;
+  KnowledgeFAQsData: any;
 }
 
 export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeProps, IFaQsAndKnowledgeState> {
@@ -21,7 +22,8 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
     this.state = {
       FAQsDetailsData: "",
       DefinitionsData: "",
-      KnowledgearticleData: ""
+      KnowledgearticleData: "",
+      KnowledgeFAQsData: ""
     };
   }
 
@@ -48,6 +50,29 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
     return groupedFAQs;
   }
 
+  private getKnowledgeFAQs() {
+
+    const groupedKnowledgeFAQs: { [key: string]: any[] } = {};
+
+    const faqData = Array.isArray(this.state.KnowledgeFAQsData)
+      ? this.state.KnowledgeFAQsData
+      : [];
+
+    faqData.forEach((item: any) => {
+
+      const faqType = item.FAQType || "Other";
+
+      if (!groupedKnowledgeFAQs[faqType]) {
+        groupedKnowledgeFAQs[faqType] = [];
+      }
+
+      groupedKnowledgeFAQs[faqType].push(item);
+
+    });
+
+    return groupedKnowledgeFAQs;
+  }
+
   public render(): React.ReactElement<IFaQsAndKnowledgeProps> {
 
     const {
@@ -57,6 +82,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
     } = this.props;
 
     const groupedFAQs = this.getGroupedFAQs();
+    const groupedKnowledgeFAQs = this.getKnowledgeFAQs();
 
     return (
 
@@ -148,6 +174,69 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
                 ))}
 
               </div>
+
+              <div className="faq-Knowledgeheading">
+                <h1>Knowledge Base FAQs</h1>
+
+                <div className="Knowheading-line"></div>
+              </div>
+
+              <div className="faq-list">
+
+                {Object.keys(groupedKnowledgeFAQs).map((faqType, index) => (
+
+                  <details className="faq-item" key={faqType}>
+
+                    <summary>
+
+                      <div className="faq-title">
+
+                        <svg
+                          className="faq-icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                        >
+                          <path d="M6 2h9l5 5v15H6z" />
+                          <path d="M14 2v6h6M9 13h8M9 17h8" />
+                        </svg>
+
+                        {faqType}
+
+                      </div>
+
+                      <span className="faq-arrow">›</span>
+
+                    </summary>
+
+                    {/* Questions and Answers display together */}
+                    <div className="faq-content">
+
+                      {groupedKnowledgeFAQs[faqType].map((faq: any) => (
+
+                        <div className="faq-question-answer" key={faq.ID}>
+
+                          <h4 className="faq-question">
+                            {faq.Question}
+                          </h4>
+
+                          <p className="faq-answer">
+                            {faq.Answer}
+                          </p>
+
+                        </div>
+
+                      ))}
+
+                    </div>
+
+                  </details>
+
+                ))}
+
+              </div>
+
             </div>
 
           </section>
@@ -271,6 +360,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
     this.getFAQsRepository();
     this.getDefinitionsData();
     this.getKnowledgeData();
+    this.getKnowledgeFAQ();
   }
 
   public async getFAQsRepository() {
@@ -296,6 +386,32 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
 
     } catch (error) {
       console.log("Error fetching FAQs:", error);
+    }
+  }
+
+  public async getKnowledgeFAQ() {
+    try {
+      const response = await sp.web.lists
+        .getByTitle("Knowledge FAQs")
+        .items
+        .select("ID", "Question", "Answer", "FAQType")
+        .get();
+
+      const AllData = response.map((item: any) => ({
+        ID: item.ID || "",
+        Question: item.Question || "",
+        Answer: item.Answer || "",
+        FAQType: item.FAQType || ""
+      }));
+
+      this.setState({
+        KnowledgeFAQsData: AllData
+      });
+
+      console.log("KnowledgeFAQs Data:", AllData);
+
+    } catch (error) {
+      console.log("Error fetching KnowledgeFAQs:", error);
     }
   }
 
