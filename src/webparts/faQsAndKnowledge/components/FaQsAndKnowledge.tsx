@@ -109,7 +109,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
               </div>
 
               <div className="faq-heading">
-                <h1>FAQs and Knowledge Base</h1>
+                <h1>FAQs</h1>
 
                 <p>
                   Quick answers to common questions, plain English definitions,
