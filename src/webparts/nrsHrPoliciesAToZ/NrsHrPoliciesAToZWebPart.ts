@@ -3,6 +3,7 @@ import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
+  IPropertyPaneField,
   PropertyPaneTextField
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
@@ -10,17 +11,10 @@ import { IReadonlyTheme } from '@microsoft/sp-component-base';
 
 import * as strings from 'NrsHrPoliciesAToZWebPartStrings';
 import NrsHrPoliciesAToZ from './components/NrsHrPoliciesAToZ';
-import { INrsHrPoliciesAToZProps } from './components/INrsHrPoliciesAToZProps';
+import { INrsHrPoliciesAToZProps, INrsHrPoliciesAToZContent, AZ_DEFAULTS } from './components/INrsHrPoliciesAToZProps';
 
-export interface INrsHrPoliciesAToZWebPartProps {
+export interface INrsHrPoliciesAToZWebPartProps extends INrsHrPoliciesAToZContent {
   description: string;
-  bannerImageUrl: string;
-  bannerTitle: string;
-  breadcrumbHomeText: string;
-  breadcrumbHomeUrl: string;
-  breadcrumbCurrentText: string;
-  pageTitle: string;
-  pageDescription: string;
 }
 
 export default class NrsHrPoliciesAToZWebPart extends BaseClientSideWebPart<INrsHrPoliciesAToZWebPartProps> {
@@ -38,20 +32,14 @@ export default class NrsHrPoliciesAToZWebPart extends BaseClientSideWebPart<INrs
     const element: React.ReactElement<INrsHrPoliciesAToZProps> = React.createElement(
       NrsHrPoliciesAToZ,
       {
+        // all editable text / link properties (see INrsHrPoliciesAToZContent)
+        ...this.properties,
         description: this.properties.description,
         isDarkTheme: this._isDarkTheme,
         environmentMessage: this._environmentMessage,
         hasTeamsContext: !!this.context.sdks.microsoftTeams,
         userDisplayName: this.context.pageContext.user.displayName,
-        context: this.context,
-        
-        bannerImageUrl: this.properties.bannerImageUrl,
-      bannerTitle: this.properties.bannerTitle,
-      breadcrumbHomeText: this.properties.breadcrumbHomeText,
-      breadcrumbHomeUrl: this.properties.breadcrumbHomeUrl,
-      breadcrumbCurrentText: this.properties.breadcrumbCurrentText,
-      pageTitle: this.properties.pageTitle,
-      pageDescription: this.properties.pageDescription
+        context: this.context
       }
     );
 
@@ -111,54 +99,94 @@ export default class NrsHrPoliciesAToZWebPart extends BaseClientSideWebPart<INrs
   //   };
   // }
 
+  /**
+   * Builds a text field that shows the default text as placeholder
+   * (the default is used on the page whenever the field is left empty).
+   */
+  private _field(key: keyof INrsHrPoliciesAToZContent, label: string, multiline: boolean = false, description?: string): IPropertyPaneField<any> {
+    return PropertyPaneTextField(key, {
+      label: label,
+      description: description,
+      multiline: multiline,
+      rows: multiline ? 4 : undefined,
+      resizable: multiline,
+      placeholder: AZ_DEFAULTS[key]
+    });
+  }
+
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
-  return {
-    pages: [
-      {
-        header: { description: 'HR Policies A to Z settings' },
-        groups: [
+    return {
+      pages: [
+        {
+          header: { description: 'HR Policies A to Z settings' },
+          groups: [
           {
             groupName: 'Banner',
             groupFields: [
-              PropertyPaneTextField('bannerImageUrl', {
-                label: 'Banner image URL',
-                description: 'Paste the full or site-relative URL of the image'
-              }),
-              PropertyPaneTextField('bannerTitle', {
-                label: 'Banner title'
-              })
+              this._field('bannerImageUrl', 'Banner image URL', false, 'Paste the full or site-relative URL of the image'),
+              this._field('bannerTitle', 'Banner title')
             ]
           },
           {
             groupName: 'Breadcrumb',
             groupFields: [
-              PropertyPaneTextField('breadcrumbHomeText', {
-                label: 'Home link text'
-              }),
-              PropertyPaneTextField('breadcrumbHomeUrl', {
-                label: 'Home link URL'
-              }),
-              PropertyPaneTextField('breadcrumbCurrentText', {
-                label: 'Current page text'
-              })
+              this._field('breadcrumbHomeText', 'Home link text'),
+              this._field('breadcrumbHomeUrl', 'Home link URL'),
+              this._field('breadcrumbMiddleText', 'Middle item text'),
+              this._field('breadcrumbCurrentText', 'Current page text')
             ]
           },
           {
             groupName: 'Page header',
             groupFields: [
-              PropertyPaneTextField('pageTitle', {
-                label: 'Title'
-              }),
-              PropertyPaneTextField('pageDescription', {
-                label: 'Description',
-                multiline: true,
-                rows: 4
-              })
+              this._field('pageTitle', 'Title'),
+              this._field('pageDescription', 'Description', true)
+            ]
+          },
+          {
+            groupName: 'Filter and search',
+            groupFields: [
+              this._field('allDomainsText', 'Domain dropdown - "all" option text'),
+              this._field('searchPlaceholder', 'Search box placeholder')
+            ]
+          },
+          {
+            groupName: 'Table headers',
+            groupFields: [
+              this._field('policyColumnTitle', 'Policy column'),
+              this._field('domainColumnTitle', 'HR domain column'),
+              this._field('typeColumnTitle', 'Type column')
+            ]
+          },
+          {
+            groupName: 'Messages',
+            groupFields: [
+              this._field('loadingText', 'Loading message'),
+              this._field('noResultsText', 'No results message'),
+              this._field('noAccessText', 'No access message', true)
+            ]
+          },
+          {
+            groupName: 'Bottom card - FAQs',
+            groupFields: [
+              this._field('faqCardTitle', 'Header'),
+              this._field('faqCardDescription', 'Description', true),
+              this._field('faqCardLinkText', 'Link - Text'),
+              this._field('faqCardLink', 'Link - URL (card and link)')
+            ]
+          },
+          {
+            groupName: 'Bottom card - Ask HR',
+            groupFields: [
+              this._field('askHrCardTitle', 'Header'),
+              this._field('askHrCardDescription', 'Description', true),
+              this._field('askHrCardLinkText', 'Link - Text'),
+              this._field('askHrCardLink', 'Link - URL (card and link)')
             ]
           }
-        ]
-      }
-    ]
-  };
-}
+          ]
+        }
+      ]
+    };
+  }
 }

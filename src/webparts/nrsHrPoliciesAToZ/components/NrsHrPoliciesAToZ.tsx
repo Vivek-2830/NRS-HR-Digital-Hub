@@ -1,11 +1,14 @@
 import * as React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-import { INrsHrPoliciesAToZProps } from './INrsHrPoliciesAToZProps';
+import { INrsHrPoliciesAToZProps, INrsHrPoliciesAToZContent, AZ_DEFAULTS } from './INrsHrPoliciesAToZProps';
 import { PolicyService, IPolicy, IDomain, IUserAccess } from './PolicyService';
 
 require('../assets/style.css');
 
 const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
+  // Returns the value set in the property pane, or the default text/link when empty
+  const t = (key: keyof INrsHrPoliciesAToZContent): string => (props[key] as string) || AZ_DEFAULTS[key];
+
   const [policies, setPolicies] = useState<IPolicy[]>([]);
   const [domains, setDomains] = useState<IDomain[]>([]);
   const [access, setAccess] = useState<IUserAccess>({ isOwner: false, allowedDomains: [] });
@@ -91,17 +94,15 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
             <div className="hr-red-shapes"></div>
 
             <div className="hr-hero-copy">
-              <h1 className="hr-title">{props.bannerTitle}</h1>
+              <h1 className="hr-title">{t('bannerTitle')}</h1>
             </div>
 
             <div
               className="hr-team-photo"
               role="img"
-              aria-label={props.bannerTitle}
+              aria-label={t('bannerTitle')}
               style={
-                props.bannerImageUrl
-                  ? { backgroundImage: `url("${props.bannerImageUrl}")` }
-                  : undefined
+                t('bannerImageUrl') ? { backgroundImage: `url("${t('bannerImageUrl')}")` } : undefined
               }
             ></div>
           </div>
@@ -110,16 +111,16 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
 
       <div className="page-container" style={{ backgroundColor: '#faf9f8' }}>
         <div className="breadcrumb">
-          <a href={props.breadcrumbHomeUrl || '/'}>{props.breadcrumbHomeText}</a>
+          <a href={t('breadcrumbHomeUrl')}>{t('breadcrumbHomeText')}</a>
           <span>/</span>
-          <span>HR Policies & Procedures</span>
+          <span>{t('breadcrumbMiddleText')}</span>
           <span>/</span>
-          <span>{props.breadcrumbCurrentText}</span>
+          <span>{t('breadcrumbCurrentText')}</span>
         </div>
 
         <header className="page-header">
-          <h1>{props.pageTitle}</h1>
-          <p>{props.pageDescription}</p>
+          <h1>{t('pageTitle')}</h1>
+          <p>{t('pageDescription')}</p>
           <div className="red-line"></div>
         </header>
 
@@ -132,7 +133,7 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
                 value={domainFilter}
                 onChange={e => setDomainFilter(e.target.value)}
               >
-                <option value="all">All HR domains</option>
+                <option value="all">{t('allDomainsText')}</option>
                 {domains.map(d => (
                   <option key={d.id} value={d.title}>
                     {d.title}
@@ -146,7 +147,7 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
               <input
                 type="text"
                 id="searchInput"
-                placeholder="Search this list"
+                placeholder={t('searchPlaceholder')}
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />
@@ -154,7 +155,7 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
           </div>
 
           <div className="table-wrapper">
-            {loading && <div className="no-results">Loading policies...</div>}
+            {loading && <div className="no-results">{t('loadingText')}</div>}
             {error && <div className="no-results">{error}</div>}
 
             {!loading && !error && (
@@ -166,13 +167,13 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
                       style={{ cursor: 'pointer' }}
                       onClick={() => setSortAsc(!sortAsc)}
                     >
-                      Policy
+                      {t('policyColumnTitle')}
                       <span className="sort-icon">
                         {sortAsc ? '\u25B2' : '\u25BC'}
                       </span>
                     </th>
-                    <th>HR domain</th>
-                    <th>Type</th>
+                    <th>{t('domainColumnTitle')}</th>
+                    <th>{t('typeColumnTitle')}</th>
                   </tr>
                 </thead>
 
@@ -228,8 +229,8 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
             {!loading && !error && groups.length === 0 && (
               <div id="noResults" className="no-results">
                 {!access.isOwner && access.allowedDomains.length === 0
-                  ? 'You are not a member of any HR domain group. Please contact HR for access.'
-                  : 'No matching policies found.'}
+                  ? t('noAccessText')
+                  : t('noResultsText')}
               </div>
             )}
           </div>
@@ -238,30 +239,30 @@ const NrsHrPoliciesAToZ: React.FC<INrsHrPoliciesAToZProps> = (props) => {
 
       <div className="hr-container">
         <div className="cards-container">
-          <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx" className="hr-card">
+          <a href={t('faqCardLink')} className="hr-card">
             <div className="icon-box">
               <img src={require('../assets/Faqicon1.png')} />
             </div>
             <div className="card-content">
-              <h3 className="card-title">FAQs and Knowledge Base</h3>
-              <p className="card-description">Quick answers for this area of HR.</p>
+              <h3 className="card-title">{t('faqCardTitle')}</h3>
+              <p className="card-description">{t('faqCardDescription')}</p>
               <span className="card-link">
-                Go to FAQs <span className="arrow">&#9656;</span>
+                {t('faqCardLinkText')} <span className="arrow">&#9656;</span>
               </span>
             </div>
           </a>
 
-          <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="hr-card">
+          <a href={t('askHrCardLink')} className="hr-card">
             <div className="icon-box">
               <img src={require('../assets/Faqicon2.png')} />
             </div>
             <div className="card-content">
-              <h3 className="card-title">Ask HR</h3>
+              <h3 className="card-title">{t('askHrCardTitle')}</h3>
               <p className="card-description">
-                Raise a query through the People Service Portal.
+                {t('askHrCardDescription')}
               </p>
               <span className="card-link">
-                Ask HR <span className="arrow">&#9656;</span>
+                {t('askHrCardLinkText')} <span className="arrow">&#9656;</span>
               </span>
             </div>
           </a>
