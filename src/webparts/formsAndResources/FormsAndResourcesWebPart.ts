@@ -3,6 +3,7 @@ import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
+  IPropertyPaneField,
   PropertyPaneTextField
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
@@ -12,9 +13,9 @@ import { sp } from '@pnp/sp/presets/all';
 
 import * as strings from 'FormsAndResourcesWebPartStrings';
 import FormsAndResources from './components/FormsAndResources';
-import { IFormsAndResourcesProps } from './components/IFormsAndResourcesProps';
+import { IFormsAndResourcesProps, IFormsAndResourcesContent, FR_DEFAULTS } from './components/IFormsAndResourcesProps';
 
-export interface IFormsAndResourcesWebPartProps {
+export interface IFormsAndResourcesWebPartProps extends IFormsAndResourcesContent {
   description: string;
   listTitle: string;
   hrDomainField: string;
@@ -39,6 +40,8 @@ export default class FormsAndResourcesWebPart extends BaseClientSideWebPart<IFor
     const element: React.ReactElement<IFormsAndResourcesProps> = React.createElement(
       FormsAndResources,
       {
+        // all editable text / link properties (see IFormsAndResourcesContent)
+        ...this.properties,
         description: this.properties.description,
         isDarkTheme: this._isDarkTheme,
         environmentMessage: this._environmentMessage,
@@ -86,6 +89,21 @@ export default class FormsAndResourcesWebPart extends BaseClientSideWebPart<IFor
     return Version.parse('1.0');
   }
 
+  /**
+   * Builds a text field that shows the default text as placeholder
+   * (the default is used on the page whenever the field is left empty).
+   */
+  private _field(key: keyof IFormsAndResourcesContent, label: string, multiline: boolean = false, description?: string): IPropertyPaneField<any> {
+    return PropertyPaneTextField(key, {
+      label: label,
+      description: description,
+      multiline: multiline,
+      rows: multiline ? 4 : undefined,
+      resizable: multiline,
+      placeholder: FR_DEFAULTS[key]
+    });
+  }
+
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [
@@ -95,7 +113,7 @@ export default class FormsAndResourcesWebPart extends BaseClientSideWebPart<IFor
           },
           groups: [
             {
-              groupName: strings.BasicGroupName,
+              groupName: 'Data source',
               groupFields: [
                 PropertyPaneTextField('listTitle', {
                   label: 'Document library name'
@@ -109,6 +127,70 @@ export default class FormsAndResourcesWebPart extends BaseClientSideWebPart<IFor
                 PropertyPaneTextField('nameField', {
                   label: 'Name column (single line of text) - internal name'
                 })
+              ]
+            },
+            {
+              groupName: 'Hero banner',
+              groupFields: [
+                this._field('heroTitle', 'Hero - Title')
+              ]
+            },
+            {
+              groupName: 'Breadcrumb',
+              groupFields: [
+                this._field('breadcrumbHomeText', 'Home - Text'),
+                this._field('breadcrumbHomeLink', 'Home - Link (empty = current site)'),
+                this._field('breadcrumbCurrentText', 'Current page text')
+              ]
+            },
+            {
+              groupName: 'Page header',
+              groupFields: [
+                this._field('pageTitle', 'Title'),
+                this._field('pageDescription', 'Description', true)
+              ]
+            },
+            {
+              groupName: 'Filters and search',
+              groupFields: [
+                this._field('allDomainsText', 'Domain dropdown - "all" option text'),
+                this._field('allTypesText', 'Type dropdown - "all" option text'),
+                this._field('searchPlaceholder', 'Search box placeholder')
+              ]
+            },
+            {
+              groupName: 'Table headers',
+              groupFields: [
+                this._field('resourceColumnTitle', 'Form or resource column'),
+                this._field('domainColumnTitle', 'HR domain column'),
+                this._field('typeColumnTitle', 'Type column')
+              ]
+            },
+            {
+              groupName: 'Messages and notes',
+              groupFields: [
+                this._field('loadingText', 'Loading message'),
+                this._field('noResultsText', 'No results message'),
+                this._field('noAccessText', 'No access message', true),
+                this._field('viewNote', 'Note below the table', true)
+              ]
+            },
+            {
+              groupName: 'Bottom card - FAQs',
+              groupFields: [
+                this._field('faqCardTitle', 'Header'),
+                this._field('faqCardDescription', 'Description', true),
+                this._field('faqCardLinkText', 'Link - Text'),
+                this._field('faqCardLink', 'Link - URL (card and link)')
+              ]
+            },
+            {
+              groupName: 'Bottom card - Ask HR',
+              groupFields: [
+                this._field('askHrCardTitle', 'Header'),
+                this._field('askHrCardDescription', 'Description', true),
+                this._field('askHrCardLinkText', 'Link - Text'),
+                this._field('askHrCardLink', 'Link - URL (card and link)')
               ]
             }
           ]

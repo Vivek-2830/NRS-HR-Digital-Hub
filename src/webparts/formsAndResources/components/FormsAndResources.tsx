@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { sp } from '@pnp/sp/presets/all';
-import { IFormsAndResourcesProps } from './IFormsAndResourcesProps';
+import { IFormsAndResourcesProps, IFormsAndResourcesContent, FR_DEFAULTS } from './IFormsAndResourcesProps';
 
 require('../assets/style.css');
 
@@ -231,6 +231,9 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
 
     const { items, loading, error, domainFilter, typeFilter, search, isOwner, groupKeys } = this.state;
 
+    // Returns the value set in the property pane, or the default text/link when empty
+    const t = (key: keyof IFormsAndResourcesContent): string => (this.props[key] as string) || FR_DEFAULTS[key];
+
     // dropdown only offers domains the user can see
     const domainOptions: string[] = [];
     items.forEach((i) => {
@@ -247,7 +250,7 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
           <div className="nrsHomePage">
             <div className="hr-red-shapes"></div>
             <div className="hr-hero-copy">
-              <h1 className="hr-title">HR Policies and Procedures</h1>
+              <h1 className="hr-title">{t('heroTitle')}</h1>
             </div>
             <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
           </div>
@@ -257,16 +260,15 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
         <div className="container">
           <section className="formsAndResources">
             <div className="breadcrumb">
-              <a href={this.props.siteUrl}>Home</a>
+              <a href={t('breadcrumbHomeLink') || this.props.siteUrl}>{t('breadcrumbHomeText')}</a>
               <span>/</span>
-              <span>Resources</span>
+              <span>{t('breadcrumbCurrentText')}</span>
             </div>
 
             <div className="page-header">
-              <h1>Resources</h1>
+              <h1>{t('pageTitle')}</h1>
               <p>
-                One place for every HR form, template and checklist.
-                Filter by HR domain or type, search the list, and download what you need.
+                {t('pageDescription')}
               </p>
               <div className="red-line"></div>
             </div>
@@ -280,7 +282,7 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                     value={domainFilter}
                     onChange={(e) => this.setState({ domainFilter: e.target.value })}
                   >
-                    <option value={ALL_DOMAINS}>All HR domains</option>
+                    <option value={ALL_DOMAINS}>{t('allDomainsText')}</option>
                     {domains.map((d) => <option key={d} value={d}>{d}</option>)}
                   </select>
 
@@ -289,7 +291,7 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                     value={typeFilter}
                     onChange={(e) => this.setState({ typeFilter: e.target.value })}
                   >
-                    <option value={ALL_TYPES}>All types</option>
+                    <option value={ALL_TYPES}>{t('allTypesText')}</option>
                     {ALLOWED_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
@@ -298,7 +300,7 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                   <span className="search-icon">⌕</span>
                   <input
                     type="text"
-                    placeholder="Search this list"
+                    placeholder={t('searchPlaceholder')}
                     value={search}
                     onChange={(e) => this.setState({ search: e.target.value })}
                   />
@@ -310,15 +312,15 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                 <table>
                   <thead>
                     <tr>
-                      <th>Form or resource</th>
-                      <th>HR domain</th>
-                      <th>Type</th>
+                      <th>{t('resourceColumnTitle')}</th>
+                      <th>{t('domainColumnTitle')}</th>
+                      <th>{t('typeColumnTitle')}</th>
                     </tr>
                   </thead>
 
                   <tbody>
                     {loading && (
-                      <tr><td colSpan={3} className="table-message">Loading...</td></tr>
+                      <tr><td colSpan={3} className="table-message">{t('loadingText')}</td></tr>
                     )}
 
                     {!loading && error && (
@@ -328,8 +330,8 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                     {!loading && !error && filtered.length === 0 && (
                       <tr><td colSpan={3} className="table-message">
                         {!isOwner && groupKeys.length === 0
-                          ? 'You are not a member of any HR domain group. Please contact HR for access.'
-                          : 'No resources found.'}
+                          ? t('noAccessText')
+                          : t('noResultsText')}
                       </td></tr>
                     )}
 
@@ -355,11 +357,11 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
 
             </div>
 
-            <p className='view'>This is a SharePoint document library view. Forms are linked to their policies and can be filtered by domain and type. Downloads are indicative in this prototype.</p>
+            <p className='view'>{t('viewNote')}</p>
 
             <div className="hr-container">
 
-              <a style={{textDecoration:'none'}} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="hr-card">
+              <a style={{textDecoration:'none'}} href={t('faqCardLink')} className="hr-card">
                 <div className="hr-icon">
                   <svg viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="9"></circle>
@@ -369,15 +371,15 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                 </div>
 
                 <div className="hr-content">
-                  <h3>FAQs and Knowledge Base</h3>
-                  <p>Quick answers for this area of HR.</p>
-                  <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx">
-                    Go to FAQs <span>›</span>
+                  <h3>{t('faqCardTitle')}</h3>
+                  <p>{t('faqCardDescription')}</p>
+                  <a href={t('faqCardLink')}>
+                    {t('faqCardLinkText')} <span>›</span>
                   </a>
                 </div>
               </a>
 
-              <a style={{textDecoration:'none'}} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="hr-card">
+              <a style={{textDecoration:'none'}} href={t('askHrCardLink')} className="hr-card">
                 <div className="hr-icon">
                   <svg viewBox="0 0 24 24">
                     <path d="M5 4.5h14v12H9l-4 3v-15z"></path>
@@ -386,10 +388,10 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                 </div>
 
                 <div className="hr-content">
-                  <h3>Ask HR</h3>
-                  <p>Raise a query through the People Service Portal.</p>
-                  <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx">
-                    Ask HR <span>›</span>
+                  <h3>{t('askHrCardTitle')}</h3>
+                  <p>{t('askHrCardDescription')}</p>
+                  <a href={t('askHrCardLink')}>
+                    {t('askHrCardLinkText')} <span>›</span>
                   </a>
                 </div>
               </a>
