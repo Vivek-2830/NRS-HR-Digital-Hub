@@ -1,6 +1,6 @@
 import * as React from 'react';
 import styles from './NrsHomePage.module.scss';
-import { INrsHomePageProps } from './INrsHomePageProps';
+import { INrsHomePageProps, INrsHomePageContent, NRS_DEFAULTS } from './INrsHomePageProps';
 import { escape } from '@microsoft/sp-lodash-subset';
 import { sp } from '@pnp/sp/presets/all';
 import * as moment from 'moment';
@@ -41,6 +41,9 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
       userDisplayName
     } = this.props;
 
+    // Returns the value set in the property pane, or the default text/link when empty
+    const t = (key: keyof INrsHomePageContent): string => (this.props[key] as string) || NRS_DEFAULTS[key];
+
   //  const BannerImageLink = this.props.bannerImageUrl || require("../assets/Banner.jpg");
 
     return (
@@ -54,15 +57,15 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
 
             <div className="hr-hero-copy">
               <p className="hr-eyebrow">
-                {this.props.HRPolicieTitle || 'HUMAN CAPITAL MANAGEMENT GROUP'}
+                {t('HRPolicieTitle')}
               </p>
 
               <h1 className="hr-title">
-                {this.props.HRPolicieDescription || 'Your home for every HR policy, procedure and form'}
+                {t('HRPolicieDescription')}
               </h1>
 
               <p className="hr-description">
-                {this.props.HRPolicieSource || 'Find what you need quickly. Search the Hub, browse by HR domain, or open the full A to Z of policies'}
+                {t('HRPolicieSource')}
               </p>
             </div>
 
@@ -78,32 +81,27 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
           <section className="hr-hero-label">
 
             <div className="hr-welcome-label">
-              WELCOME TO THE HR POLICY AND PROCEDURE DIGITAL HUB
+              {t('welcomeLabel')}
             </div>
 
             <h1>
-              Everything you need to know about working at the Service, in
-              one place
+              {t('welcomeTitle')}
             </h1>
 
             <p className="hr-desc">
-              From your first day to your next promotion, the Service has a clear
-              policy for every stage of your career. The Hub brings all of it
-              together, written in plain language and kept up to date. Take a few
-              minutes to explore the policies that shape your working life, so
-              you always know your rights, your responsibilities, and where to turn
+              {t('welcomeDescription')}
             </p>
 
 
             <div className="hr-button-group">
 
-              <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub#HRdomain" className="hr-btn hr-btn-primary">
-                Browse the HR domains
+              <a href={t('welcomePrimaryBtnLink')} className="hr-btn hr-btn-primary">
+                {t('welcomePrimaryBtnText')}
                 <span className="hr-arrow">&#8250;</span>
               </a>
 
-              <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/HR-Policies-and-Procedures-A-to-Z.aspx" className="hr-btn hr-btn-outline">
-                Open the A to Z
+              <a href={t('welcomeSecondaryBtnLink')} className="hr-btn hr-btn-outline">
+                {t('welcomeSecondaryBtnText')}
               </a>
 
             </div>
@@ -114,9 +112,9 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
           <div id="ExploreHub">
             <section className="hr-explore-section">
 
-            <h2>Explore the Hub</h2>
+            <h2>{t('exploreTitle')}</h2>
 
-            <p className="hr-explore-description">Seven ways into the Hub, whatever you came to do</p>
+            <p className="hr-explore-description">{t('exploreDescription')}</p>
 
             <div className="hr-card-grid">
 
@@ -344,10 +342,9 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
           <div className="journey-section">
 
             <div className="journey-header">
-              <h2>A policy for every stage of your journey</h2>
+              <h2>{t('journeyTitle')}</h2>
               <p>
-                Wherever you are in your career at the Service, there is guidance to help.
-                Explore the stage that matters to you now
+                {t('journeyDescription')}
               </p>
             </div>
 
@@ -456,7 +453,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
               </svg>
 
               <span>
-                Standards of conduct, fair treatment, leave and inclusion apply at every stage of your journey
+                {t('journeyNotice')}
               </span>
             </div>
 
@@ -471,12 +468,12 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
           <section className="hr-domain-section">
 
             <div className="hr-section-header">
-              <h2>Browse by HR domain</h2>
-              <a href="#" className="hr-view-all">All domains <span>›</span></a>
+              <h2>{t('domainTitle')}</h2>
+              <a href={t('domainViewAllLink')} className="hr-view-all">{t('domainViewAllText')} <span>›</span></a>
             </div>
 
             <p className="hr-section-description">
-              The thirteen HR domains organise the Hub. Open a domain to see every policy it holds
+              {t('domainDescription')}
             </p>
 
             <div className="hr-domain-grid">
@@ -679,12 +676,12 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
           <section className="hr-recent-section">
 
             <div className="hr-section-header">
-              <h2>Recently updated policies</h2>
-              <a href="#" className="hr-view-all">See all <span>›</span></a>
+              <h2>{t('recentTitle')}</h2>
+              <a href={t('recentViewAllLink')} className="hr-view-all">{t('recentViewAllText')} <span>›</span></a>
             </div>
 
             <p className="hr-section-description">
-              {/* The latest policies to be approved or revised on the Hub */}
+              {t('recentDescription')}
             </p>
 
             <div className="hr-recent-grid">
@@ -791,18 +788,17 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
 
           <div className="policy-banner">
             <div className="policy-left">
-              <div className="policy-icon">A–Z</div>
+              <div className="policy-icon">{t('azIconText')}</div>
 
               <div className="policy-content">
-                <h3>HR Policies A to Z</h3>
+                <h3>{t('azTitle')}</h3>
                 <p>
-                  Every NRS HR policy in one alphabetical list,
-                  each linking straight to its policy page
+                  {t('azDescription')}
                 </p>
               </div>
             </div>
 
-            <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/HR-Policies-and-Procedures-A-to-Z.aspx" className="primary-button">Open the A to Z</a>
+            <a href={t('azBtnLink')} className="primary-button">{t('azBtnText')}</a>
           </div>
 
           {/* ----------------- News and Announcement Section ----------------- */}
@@ -810,8 +806,8 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
             <section className="news-section">
 
               <div className="section-header">
-                <h2>Latest news and announcements</h2>
-                <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/NewsandAnnouncements.aspx" target="_blank" rel="noopener noreferrer" data-interception="off" className="see-all">See all <span>›</span></a>
+                <h2>{t('newsTitle')}</h2>
+                <a href={t('newsSeeAllLink')} target="_blank" rel="noopener noreferrer" data-interception="off" className="see-all">{t('newsSeeAllText')} <span>›</span></a>
               </div>
 
               <div className="news-grid">
@@ -940,37 +936,37 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
 
           <div className="quick-links">
 
-            <a style={{textDecoration:'none'}} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx"  className="quick-card">
+            <a style={{textDecoration:'none'}} href={t('faqLink')} className="quick-card">
 
               <div className="quick-icon">
                 <span className="question-icon">?</span>
               </div>
 
               <div className="quick-content">
-                <h3>FAQs and Knowledge Base</h3>
+                <h3>{t('faqTitle')}</h3>
 
-                <p>Quick answers, definitions and guidance across HR.</p>
+                <p>{t('faqDescription')}</p>
 
-                <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx" className="quick-link">
-                  Go to FAQs <span>›</span>
+                <a href={t('faqLink')} className="quick-link">
+                  {t('faqLinkText')} <span>›</span>
                 </a>
               </div>
 
             </a>
 
-            <a style={{textDecoration:'none'}} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="quick-card">
+            <a style={{textDecoration:'none'}} href={t('askHrLink')} className="quick-card">
 
               <div className="quick-icon">
                 <span className="message-icon"><img src={require('../assets/Ask.png')} /></span>
               </div>
 
               <div className="quick-content">
-                <h3>Ask HR</h3>
+                <h3>{t('askHrTitle')}</h3>
 
-                <p>Raise a query through the People Service Portal.</p>
+                <p>{t('askHrDescription')}</p>
 
-                <a href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="quick-link">
-                  Ask HR <span>›</span>
+                <a href={t('askHrLink')} className="quick-link">
+                  {t('askHrLinkText')} <span>›</span>
                 </a>
               </div>
 

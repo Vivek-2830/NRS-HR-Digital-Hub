@@ -3,6 +3,7 @@ import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
+  IPropertyPaneField,
   PropertyPaneTextField
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
@@ -10,7 +11,7 @@ import { IReadonlyTheme } from '@microsoft/sp-component-base';
 
 import * as strings from 'NrsHomePageWebPartStrings';
 import NrsHomePage from './components/NrsHomePage';
-import { INrsHomePageProps } from './components/INrsHomePageProps';
+import { INrsHomePageProps, INrsHomePageContent, NRS_DEFAULTS } from './components/INrsHomePageProps';
 import { sp } from '@pnp/sp/presets/all';
 // import {
 //   PropertyFieldFilePicker, IFilePickerResult
@@ -21,11 +22,8 @@ import {
   SPHttpClientResponse
 } from "@microsoft/sp-http";
 
-export interface INrsHomePageWebPartProps {
+export interface INrsHomePageWebPartProps extends INrsHomePageContent {
   description: string;
-  HRPolicieTitle: string;
-  HRPolicieSource: string;
-  HRPolicieDescription: string;
   // filePickerResult: IFilePickerResult;
   // bannerImageUrl: string;
 }
@@ -49,15 +47,14 @@ export default class NrsHomePageWebPart extends BaseClientSideWebPart<INrsHomePa
     const element: React.ReactElement<INrsHomePageProps> = React.createElement(
       NrsHomePage,
       {
+        // all editable text / link properties (see INrsHomePageContent)
+        ...this.properties,
         description: this.properties.description,
         isDarkTheme: this._isDarkTheme,
         environmentMessage: this._environmentMessage,
         hasTeamsContext: !!this.context.sdks.microsoftTeams,
         userDisplayName: this.context.pageContext.user.displayName,
-        context: this.context,
-        HRPolicieTitle: this.properties.HRPolicieTitle,
-        HRPolicieSource: this.properties.HRPolicieSource,
-        HRPolicieDescription: this.properties.HRPolicieDescription
+        context: this.context
         // filePickerResult: this.properties.filePickerResult,
         // bannerImageUrl: this.properties.bannerImageUrl
       }
@@ -192,6 +189,20 @@ export default class NrsHomePageWebPart extends BaseClientSideWebPart<INrsHomePa
     return Version.parse('1.0');
   }
 
+  /**
+   * Builds a text field that shows the default text as placeholder
+   * (the default is used on the page whenever the field is left empty).
+   */
+  private _field(key: keyof INrsHomePageContent, label: string, multiline: boolean = false): IPropertyPaneField<any> {
+    return PropertyPaneTextField(key, {
+      label: label,
+      multiline: multiline,
+      rows: multiline ? 4 : undefined,
+      resizable: multiline,
+      placeholder: NRS_DEFAULTS[key]
+    });
+  }
+
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [
@@ -201,44 +212,92 @@ export default class NrsHomePageWebPart extends BaseClientSideWebPart<INrsHomePa
           },
           groups: [
             {
-              groupName: strings.BasicGroupName,
+              groupName: 'Hero banner',
               groupFields: [
-                PropertyPaneTextField('HRPolicieTitle', {
-                  label: 'HR Policies Title'
-                }),
-                PropertyPaneTextField('HRPolicieSource', {
-                  label: 'HR Policies Source'
-                }),
-                PropertyPaneTextField('HRPolicieDescription', {
-                  label: 'HR Policies Description'
-                }),
-              //   PropertyFieldFilePicker("filePickerResult", {
-              //   context: this.context,
-
-              //   filePickerResult: undefined,
-
-              //   onPropertyChange:
-              //     this.onPropertyPaneFieldChanged.bind(this),
-
-              //   properties: this.properties,
-
-              //   onSave: (result: IFilePickerResult) => {
-              //     console.log("Selected Image:", result);
-
-              //     this._saveBannerImage(result);
-              //   },
-
-              //   buttonLabel: "Upload Image",
-              //   label: "Our Image",
-              //   key: "BannerImagePicker",
-
-              //   accepts: [
-              //     ".jpg",
-              //     ".jpeg",
-              //     ".png",
-              //     ".gif"
-              //   ]
-              // })
+                this._field('HRPolicieTitle', 'Hero - Eyebrow text'),
+                this._field('HRPolicieDescription', 'Hero - Title', true),
+                this._field('HRPolicieSource', 'Hero - Description', true)
+              ]
+            },
+            {
+              groupName: 'Welcome section',
+              groupFields: [
+                this._field('welcomeLabel', 'Welcome - Label'),
+                this._field('welcomeTitle', 'Welcome - Header', true),
+                this._field('welcomeDescription', 'Welcome - Description', true),
+                this._field('welcomePrimaryBtnText', 'Primary button - Text'),
+                this._field('welcomePrimaryBtnLink', 'Primary button - Link'),
+                this._field('welcomeSecondaryBtnText', 'Secondary button - Text'),
+                this._field('welcomeSecondaryBtnLink', 'Secondary button - Link')
+              ]
+            },
+            {
+              groupName: 'Explore the Hub',
+              groupFields: [
+                this._field('exploreTitle', 'Header'),
+                this._field('exploreDescription', 'Sub header / description', true)
+              ]
+            },
+            {
+              groupName: 'Policy journey',
+              groupFields: [
+                this._field('journeyTitle', 'Header'),
+                this._field('journeyDescription', 'Sub header / description', true),
+                this._field('journeyNotice', 'Notice text', true)
+              ]
+            },
+            {
+              groupName: 'Browse by HR domain',
+              groupFields: [
+                this._field('domainTitle', 'Header'),
+                this._field('domainDescription', 'Sub header / description', true),
+                this._field('domainViewAllText', 'Link - Text'),
+                this._field('domainViewAllLink', 'Link - URL')
+              ]
+            },
+            {
+              groupName: 'Recently updated policies',
+              groupFields: [
+                this._field('recentTitle', 'Header'),
+                this._field('recentDescription', 'Sub header / description', true),
+                this._field('recentViewAllText', 'Link - Text'),
+                this._field('recentViewAllLink', 'Link - URL')
+              ]
+            },
+            {
+              groupName: 'HR Policies A to Z banner',
+              groupFields: [
+                this._field('azIconText', 'Icon text'),
+                this._field('azTitle', 'Header'),
+                this._field('azDescription', 'Description', true),
+                this._field('azBtnText', 'Button - Text'),
+                this._field('azBtnLink', 'Button - Link')
+              ]
+            },
+            {
+              groupName: 'News and announcements',
+              groupFields: [
+                this._field('newsTitle', 'Header'),
+                this._field('newsSeeAllText', 'Link - Text'),
+                this._field('newsSeeAllLink', 'Link - URL')
+              ]
+            },
+            {
+              groupName: 'Quick card - FAQs',
+              groupFields: [
+                this._field('faqTitle', 'Header'),
+                this._field('faqDescription', 'Description', true),
+                this._field('faqLinkText', 'Link - Text'),
+                this._field('faqLink', 'Link - URL (card and link)')
+              ]
+            },
+            {
+              groupName: 'Quick card - Ask HR',
+              groupFields: [
+                this._field('askHrTitle', 'Header'),
+                this._field('askHrDescription', 'Description', true),
+                this._field('askHrLinkText', 'Link - Text'),
+                this._field('askHrLink', 'Link - URL (card and link)')
               ]
             }
           ]
