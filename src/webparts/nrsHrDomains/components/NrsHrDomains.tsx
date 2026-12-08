@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { HrService, IDomain, IPolicyDoc } from './HrService';
-import { INrsHrDomainsProps } from './INrsHrDomainsProps';
+import { INrsHrDomainsProps, INrsHrDomainsContent, HR_DEFAULTS } from './INrsHrDomainsProps';
 
 require('../assets/style.css');
 
@@ -62,7 +62,10 @@ const ResourceSection: React.FC<{ title: string; docs: IPolicyDoc[]; siteUrl: st
   );
 };
 
-const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteUrl }) => {
+const NrsHrDomains: React.FC<INrsHrDomainsProps> = (props) => {
+  const { service, categoryId, siteUrl } = props;
+  // Returns the value set in the property pane, or the default text/link when empty
+  const t = (key: keyof INrsHrDomainsContent): string => (props[key] as string) || HR_DEFAULTS[key];
   const policyPage = `${siteUrl}/SitePages/Policy.aspx`; // your subpage URL
   const [domains, setDomains] = React.useState<IDomain[]>([]);
   const [docs, setDocs] = React.useState<IPolicyDoc[]>([]);
@@ -105,6 +108,11 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
   const policies = by(TYPES.policies);
   const related = domains.filter(d => d.Id !== categoryId).slice(0, 3);
   const title = current ? current.Title : '';
+  // Replaces the {domain}, {count} and {policyWord} tokens used in the editable texts
+  const fill = (text: string): string => text
+    .replace(/\{domain\}/g, title)
+    .replace(/\{count\}/g, String(policies.length))
+    .replace(/\{policyWord\}/g, policies.length === 1 ? 'policy' : 'policies');
 
   return (
     <div id='domainpage' style={{ position: 'relative' }}>
@@ -113,7 +121,7 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
         <div className="nrsHomePage">
           <div className="hr-red-shapes"></div>
           <div className="hr-hero-copy">
-            <h1 className="hr-domain-title">HR Policies and Procedures</h1>
+            <h1 className="hr-domain-title">{t('heroTitle')}</h1>
           </div>
           <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
         </div>
@@ -122,9 +130,9 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
       {/* Overview + Policies */}
       <main className="container">
         <nav className="breadcrumb" aria-label="Breadcrumb">
-          <a href={siteUrl}>Home</a>
+          <a href={t('breadcrumbHomeLink') || siteUrl}>{t('breadcrumbHomeText')}</a>
           <span className="separator">/</span>
-          <a href="#">HR Domains</a>
+          <a href={t('breadcrumbDomainsLink')}>{t('breadcrumbDomainsText')}</a>
           <span className="separator">/</span>
           <a href="#">{title}</a>
         </nav>
@@ -141,16 +149,13 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
               <path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5"></path>
               <circle cx="12" cy="17" r=".6" fill="currentColor"></circle>
             </svg>
-            <span>Overview</span>
+            <span>{t('overviewTitle')}</span>
           </h2>
           <div className="overview-box">
             {current && current.Overview && (
               <div dangerouslySetInnerHTML={{ __html: current.Overview }} />
             )}
-            <p>
-              This domain holds {policies.length} {policies.length === 1 ? 'policy' : 'policies'}.
-              Use the sections below to reach the policies, procedures, forms, guidance and resources for {title}.
-            </p>
+            <p>{fill(t('overviewText'))}</p>
           </div>
         </section>
 
@@ -160,7 +165,7 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
           <section className="policies-section">
             <h2 className="section-heading">
               <img src={require('../assets/fileicon.png')} />
-              <span>Policies</span>
+              <span>{t('policiesTitle')}</span>
             </h2>
             <div className="policies-grid">
               {policies.map(p => (
@@ -190,10 +195,10 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
 
       {/* Procedures / Forms / Guides / Resources */}
       <div className="resources-container">
-        <ResourceSection title="Procedures" docs={by(TYPES.procedures)} siteUrl={siteUrl} />
-        <ResourceSection title="Forms" docs={by(TYPES.forms)} siteUrl={siteUrl} />
-        <ResourceSection title="Guides and checklists" docs={by(TYPES.guides)} siteUrl={siteUrl} />
-        <ResourceSection title="Resources" docs={by(TYPES.resources)} siteUrl={siteUrl} />
+        <ResourceSection title={t('proceduresTitle')} docs={by(TYPES.procedures)} siteUrl={siteUrl} />
+        <ResourceSection title={t('formsTitle')} docs={by(TYPES.forms)} siteUrl={siteUrl} />
+        <ResourceSection title={t('guidesTitle')} docs={by(TYPES.guides)} siteUrl={siteUrl} />
+        <ResourceSection title={t('resourcesTitle')} docs={by(TYPES.resources)} siteUrl={siteUrl} />
       </div>
 
       {/* FAQ, related, Ask HR */}
@@ -201,19 +206,19 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
         <section className="faq-section">
           <h2 className="section-title">
             <i className="fa-regular fa-circle-question red-icon"></i>
-            FAQs
+            {t('faqTitle')}
           </h2>
           <div className="faq-box">
             <div className="faq-item">
-              <h3>Where do I find the {title} policies?</h3>
-              <p>They are listed in the Policies section above, and in the HR Policies A to Z.</p>
+              <h3>{fill(t('faq1Question'))}</h3>
+              <p>{fill(t('faq1Answer'))}</p>
             </div>
             <div className="faq-item">
-              <h3>Who do I contact about {title}?</h3>
-              <p>Use Ask HR at the foot of this page to reach the People Service Portal.</p>
+              <h3>{fill(t('faq2Question'))}</h3>
+              <p>{fill(t('faq2Answer'))}</p>
             </div>
-            <a href="#" className="red-link">
-              See all FAQs and the knowledge base
+            <a href={t('faqSeeAllLink')} className="red-link">
+              {t('faqSeeAllText')}
               <i className="fa-solid fa-caret-right"></i>
             </a>
           </div>
@@ -248,18 +253,18 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
           <div className="banner-left">
             <div className="banner-icon"><img src={require('../assets/msg.png')} /></div>
             <div className="banner-content">
-              <h2>Ask HR about {title}</h2>
-              <p>Have a question this domain does not answer? Raise it through the People Service Portal.</p>
+              <h2>{fill(t('askBannerTitle'))}</h2>
+              <p>{fill(t('askBannerDescription'))}</p>
             </div>
           </div>
-          <a href={"https://myhcmd.nrs.gov.ng/dashboard"} className="portal-button">
-            Open the People Service Portal
+          <a href={t('ServicePortalLink')} className="portal-button">
+            {t('askBannerBtnText')}
             <i className="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
         </section>
 
         <section className="bottom-grid">
-          <a style={{ textDecoration: 'none', color: 'inherit' }} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx" className="bottom-card">
+          <a style={{ textDecoration: 'none', color: 'inherit' }} href={t('faqCardLink')} className="bottom-card">
             <div className="icon-box">
               <svg className="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <circle cx="12" cy="12" r="9"></circle>
@@ -268,12 +273,12 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
               </svg>
             </div>
             <div className="bottom-content">
-              <h3>FAQs and Knowledge Base</h3>
-              <p>Quick answers for this area of HR.</p>
-              <span className="bottom-link">Go to FAQs <i className="fa-solid fa-caret-right"></i></span>
+              <h3>{fill(t('faqCardTitle'))}</h3>
+              <p>{fill(t('faqCardDescription'))}</p>
+              <span className="bottom-link">{t('faqCardLinkText')} <i className="fa-solid fa-caret-right"></i></span>
             </div>
           </a>
-          <a style={{ textDecoration: 'none', color: 'inherit' }} href="https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx" className="bottom-card">
+          <a style={{ textDecoration: 'none', color: 'inherit' }} href={t('askHrCardLink')} className="bottom-card">
             <div className="icon-box">
               <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
                 <path d="M5 5h14v12H8l-3 3z"></path>
@@ -281,9 +286,9 @@ const NrsHrDomains: React.FC<INrsHrDomainsProps> = ({ service, categoryId, siteU
               </svg>
             </div>
             <div className="bottom-content">
-              <h3>Ask HR</h3>
-              <p>Raise a query through the People Service Portal.</p>
-              <span className="bottom-link">Ask HR <i className="fa-solid fa-caret-right"></i></span>
+              <h3>{fill(t('askHrCardTitle'))}</h3>
+              <p>{fill(t('askHrCardDescription'))}</p>
+              <span className="bottom-link">{t('askHrCardLinkText')} <i className="fa-solid fa-caret-right"></i></span>
             </div>
           </a>
         </section>
