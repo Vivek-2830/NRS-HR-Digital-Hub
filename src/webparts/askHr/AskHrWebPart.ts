@@ -3,6 +3,7 @@ import * as ReactDom from 'react-dom';
 import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
+  IPropertyPaneField,
   PropertyPaneTextField
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
@@ -10,19 +11,11 @@ import { IReadonlyTheme } from '@microsoft/sp-component-base';
 
 import * as strings from 'AskHrWebPartStrings';
 import AskHr from './components/AskHr';
-import { IAskHrProps } from './components/IAskHrProps';
+import { IAskHrProps, IAskHrContent, ASKHR_DEFAULTS } from './components/IAskHrProps';
 import { sp } from '@pnp/sp/presets/all';
 
-export interface IAskHrWebPartProps {
+export interface IAskHrWebPartProps extends IAskHrContent {
   description: string;
-  AskHRTitle: string;
-  AskHRDescription: string;
-  ServicePortalLink: string;
-  EscalationHeading: string;
-  EscalationDescription: string;
-  quickAnswer: string;
-  FAQsBaseQuestions: string;
-  BrowseFAQsLink: string;
 }
 
 export default class AskHrWebPart extends BaseClientSideWebPart<IAskHrWebPartProps> {
@@ -44,20 +37,14 @@ export default class AskHrWebPart extends BaseClientSideWebPart<IAskHrWebPartPro
     const element: React.ReactElement<IAskHrProps> = React.createElement(
       AskHr,
       {
+        // all editable text / link properties (see IAskHrContent)
+        ...this.properties,
         description: this.properties.description,
         isDarkTheme: this._isDarkTheme,
         environmentMessage: this._environmentMessage,
         hasTeamsContext: !!this.context.sdks.microsoftTeams,
         userDisplayName: this.context.pageContext.user.displayName,
-        context: this.context,
-        AskHRTitle: this.properties.AskHRTitle,
-        AskHRDescription: this.properties.AskHRDescription,
-        ServicePortalLink: this.properties.ServicePortalLink,
-        EscalationHeading: this.properties.EscalationHeading,
-        EscalationDescription: this.properties.EscalationDescription,
-        quickAnswer: this.properties.quickAnswer,
-        FAQsBaseQuestions: this.properties.FAQsBaseQuestions,
-        BrowseFAQsLink: this.properties.BrowseFAQsLink
+        context: this.context
       }
     );
 
@@ -95,6 +82,20 @@ export default class AskHrWebPart extends BaseClientSideWebPart<IAskHrWebPartPro
     return Version.parse('1.0');
   }
 
+  /**
+   * Builds a text field that shows the default text as placeholder
+   * (the default is used on the page whenever the field is left empty).
+   */
+  private _field(key: keyof IAskHrContent, label: string, multiline: boolean = false): IPropertyPaneField<any> {
+    return PropertyPaneTextField(key, {
+      label: label,
+      multiline: multiline,
+      rows: multiline ? 4 : undefined,
+      resizable: multiline,
+      placeholder: ASKHR_DEFAULTS[key]
+    });
+  }
+
   protected getPropertyPaneConfiguration(): IPropertyPaneConfiguration {
     return {
       pages: [
@@ -104,32 +105,65 @@ export default class AskHrWebPart extends BaseClientSideWebPart<IAskHrWebPartPro
           },
           groups: [
             {
-              groupName: strings.BasicGroupName,
+              groupName: 'Hero banner',
               groupFields: [
-                PropertyPaneTextField('AskHRTitle', {
-                  label: 'Ask HR Title'
-                }),
-                PropertyPaneTextField('AskHRDescription', {
-                  label: 'Ask HR Description'
-                }),
-                PropertyPaneTextField('ServicePortalLink', {
-                  label: 'Service Portal Link'
-                }),
-                PropertyPaneTextField('EscalationHeading', {
-                  label: 'Escalation Heading'
-                }),
-                PropertyPaneTextField('EscalationDescription', {
-                  label: 'Escalation Description'
-                }),
-                PropertyPaneTextField('quickAnswer', {
-                  label: 'Quick Answer'
-                }),
-                PropertyPaneTextField('FAQsBaseQuestions', {
-                  label: 'FAQs Base Questions'
-                }),
-                PropertyPaneTextField('BrowseFAQsLink', {
-                  label: 'Browse FAQs Link'
-                })
+                this._field('heroTitle', 'Hero - Title')
+              ]
+            },
+            {
+              groupName: 'Breadcrumb',
+              groupFields: [
+                this._field('breadcrumbHomeText', 'Home - Text'),
+                this._field('breadcrumbHomeLink', 'Home - Link'),
+                this._field('breadcrumbCurrentText', 'Current page text')
+              ]
+            },
+            {
+              groupName: 'Page header',
+              groupFields: [
+                this._field('pageTitle', 'Title'),
+                this._field('pageDescription', 'Description', true)
+              ]
+            },
+            {
+              groupName: 'Ask HR banner',
+              groupFields: [
+                this._field('AskHRTitle', 'Header'),
+                this._field('AskHRDescription', 'Description', true),
+                this._field('portalBtnText', 'Button - Text'),
+                this._field('ServicePortalLink', 'Button - Link (Service Portal Link)')
+              ]
+            },
+            {
+              groupName: 'Other ways to reach us',
+              groupFields: [
+                this._field('contactTitle', 'Header')
+              ]
+            },
+            {
+              groupName: 'What to expect',
+              groupFields: [
+                this._field('expectTitle', 'Header'),
+                this._field('tierColumnTitle', 'Service tier column'),
+                this._field('coversColumnTitle', 'What it covers column'),
+                this._field('responseColumnTitle', 'Response standard column')
+              ]
+            },
+            {
+              groupName: 'Escalation box',
+              groupFields: [
+                this._field('EscalationHeading', 'Header'),
+                this._field('EscalationDescription', 'Description', true)
+              ]
+            },
+            {
+              groupName: 'FAQ banner',
+              groupFields: [
+                this._field('faqIconText', 'Icon text'),
+                this._field('quickAnswer', 'Header'),
+                this._field('FAQsBaseQuestions', 'Description', true),
+                this._field('faqBtnText', 'Button - Text'),
+                this._field('BrowseFAQsLink', 'Button - Link (Browse FAQs Link)')
               ]
             }
           ]

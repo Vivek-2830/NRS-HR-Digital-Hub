@@ -1,6 +1,6 @@
 import * as React from 'react';
 import styles from './AskHr.module.scss';
-import { IAskHrProps } from './IAskHrProps';
+import { IAskHrProps, IAskHrContent, ASKHR_DEFAULTS } from './IAskHrProps';
 import { escape } from '@microsoft/sp-lodash-subset';
 import { sp } from '@pnp/sp';
 
@@ -33,13 +33,16 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
       userDisplayName
     } = this.props;
 
+    // Returns the value set in the property pane, or the default text/link when empty
+    const t = (key: keyof IAskHrContent): string => (this.props[key] as string) || ASKHR_DEFAULTS[key];
+
     return (
       <>
         <section className="nrsHrDomains">
           <div className="nrsHomePage">
             <div className="hr-red-shapes"></div>
             <div className="hr-hero-copy">
-              <h1 className="hr-title">HR Policies and Procedures</h1>
+              <h1 className="hr-title">{t('heroTitle')}</h1>
             </div>
             <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
           </div>
@@ -50,15 +53,15 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
           <div className="ask-hr-container">
 
             <div className="breadcrumb">
-              <a href="#">Home</a>
+              <a href={t('breadcrumbHomeLink')}>{t('breadcrumbHomeText')}</a>
               <span>/</span>
-              <span>Ask HR, Help and Support</span>
+              <span>{t('breadcrumbCurrentText')}</span>
             </div>
 
             <div className="page-header">
-              <h1>Ask HR, Help and Support</h1>
+              <h1>{t('pageTitle')}</h1>
               <p>
-                The Human Capital Management Group is here to help. Raise a question through the People Service Portal, or use the channels below.
+                {t('pageDescription')}
               </p>
               <div className="header-line"></div>
             </div>
@@ -69,20 +72,20 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
               </div>
 
               <div className="banner-content">
-                <h2>{this.props.AskHRTitle || "Ask HR"}</h2>
+                <h2>{t('AskHRTitle')}</h2>
                 <p>
-                  {this.props.AskHRDescription || "Submit a question or request through the People Service Portal, the Service HR helpdesk, and track it to resolution."}
+                  {t('AskHRDescription')}
                 </p>
               </div>
 
-              <a href={this.props.ServicePortalLink || "#"} className="portal-button">
-                Open the People Service Portal
+              <a href={t('ServicePortalLink')} className="portal-button">
+                {t('portalBtnText')}
                 <span><img src={require('../assets/Next.png')} /></span>
               </a>
             </div>
 
             <section className="contact-section">
-              <h2>Other ways to reach us</h2>
+              <h2>{t('contactTitle')}</h2>
 
               <div className="contact-grid">
 
@@ -116,15 +119,15 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
 
           <div className="hr-expect-container">
 
-            <h2 className="expect-title">What to expect</h2>
+            <h2 className="expect-title">{t('expectTitle')}</h2>
 
             <div className="service-table-wrapper">
               <table className="service-table">
                 <thead>
                   <tr>
-                    <th>Service tier</th>
-                    <th>What it covers</th>
-                    <th>Response standard</th>
+                    <th>{t('tierColumnTitle')}</th>
+                    <th>{t('coversColumnTitle')}</th>
+                    <th>{t('responseColumnTitle')}</th>
                   </tr>
                 </thead>
                 {
@@ -147,25 +150,25 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
             </div>
 
             <div className="escalation-box">
-              <h3>{this.props.EscalationHeading || "Escalation"}</h3>
+              <h3>{t('EscalationHeading')}</h3>
               <p>
-                {this.props.EscalationDescription || "If your request is not resolved within the service standard above, ask for it to be escalated to the Director, Workforce Management through the People Service Portal."}
+                {t('EscalationDescription')}
               </p>
             </div>
 
             <div className="faq-banner">
 
               <div className="faq-icon">
-                FAQ
+                {t('faqIconText')}
               </div>
 
               <div className="faq-content">
-                <h3>{this.props.quickAnswer || "Looking for a quick answer?"}</h3>
-                <p>{this.props.FAQsBaseQuestions || "The FAQs and Knowledge Base cover the questions we are asked most across HR."}</p>
+                <h3>{t('quickAnswer')}</h3>
+                <p>{t('FAQsBaseQuestions')}</p>
               </div>
 
-              <a href={this.props.BrowseFAQsLink || "https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx"} target="_blank" rel="noopener noreferrer" data-interception="off" className="faq-button">
-                Browse the FAQs
+              <a href={t('BrowseFAQsLink')} target="_blank" rel="noopener noreferrer" data-interception="off" className="faq-button">
+                {t('faqBtnText')}
               </a>
 
             </div>

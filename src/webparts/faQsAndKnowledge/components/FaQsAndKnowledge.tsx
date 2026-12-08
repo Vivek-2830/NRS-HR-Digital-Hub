@@ -1,6 +1,6 @@
 import * as React from 'react';
 import styles from './FaQsAndKnowledge.module.scss';
-import { IFaQsAndKnowledgeProps } from './IFaQsAndKnowledgeProps';
+import { IFaQsAndKnowledgeProps, IFaQsAndKnowledgeContent, FAQ_DEFAULTS } from './IFaQsAndKnowledgeProps';
 import { escape } from '@microsoft/sp-lodash-subset';
 import { sp } from "@pnp/sp/presets/all";
 
@@ -75,11 +75,10 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
 
   public render(): React.ReactElement<IFaQsAndKnowledgeProps> {
 
-    const {
-      HelpTitle,
-      HelpDescription,
-      HRPortalLink
-    } = this.props;
+    const { HelpTitle, HelpDescription, HRPortalLink } = this.props;
+
+    // Returns the value set in the property pane, or the default text/link when empty
+    const t = (key: keyof IFaQsAndKnowledgeContent): string => (this.props[key] as string) || FAQ_DEFAULTS[key];
 
     const groupedFAQs = this.getGroupedFAQs();
     const groupedKnowledgeFAQs = this.getKnowledgeFAQs();
@@ -91,7 +90,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
           <div className="nrsHomePage">
             <div className="hr-red-shapes"></div>
             <div className="hr-hero-copy">
-              <h1 className="hr-title">HR Policies and Procedures</h1>
+              <h1 className="hr-title">{t('heroTitle')}</h1>
             </div>
             <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
           </div>
@@ -103,17 +102,16 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
             <div className="faq-container">
 
               <div className="breadcrumb">
-                <a href="#">Home</a>
+                <a href={t('breadcrumbHomeLink')}>{t('breadcrumbHomeText')}</a>
                 <span>/</span>
-                <div>FAQs and Knowledge Base</div>
+                <div>{t('breadcrumbCurrentText')}</div>
               </div>
 
               <div className="faq-heading">
-                <h1>FAQs</h1>
+                <h1>{t('faqsTitle')}</h1>
 
                 <p>
-                  Quick answers to common questions, plain English definitions,
-                  and short guides across HR. Select a category to open it.
+                  {t('faqsDescription')}
                 </p>
 
                 <div className="heading-line"></div>
@@ -176,7 +174,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
               </div>
 
               <div className="faq-Knowledgeheading">
-                <h1>Knowledge Base FAQs</h1>
+                <h1>{t('knowledgeFaqsTitle')}</h1>
 
                 <div className="Knowheading-line"></div>
               </div>
@@ -245,7 +243,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
 
             <div className="glossary-heading">
               <span className="question-icon">?</span>
-              <h2>Definitions and glossary</h2>
+              <h2>{t('glossaryTitle')}</h2>
             </div>
 
             <div className="glossary-card">
@@ -269,7 +267,7 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
                 <path d="M6 2.5h8l4 4v15H6z"></path>
                 <path d="M14 2.5v4h4M9 11h6M9 15h6"></path>
               </svg>
-              <h2>Knowledge articles</h2>
+              <h2>{t('knowledgeArticlesTitle')}</h2>
             </div>
 
             <div className="knowledge-card">
@@ -340,11 +338,11 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
               </div>
 
               <div className="help-content">
-                <h3>{this.props.HelpTitle || 'Still need help?'}</h3>
-                <p>{this.props.HelpDescription || 'If your question is not answered here, raise a request through the People Service Portal.'}</p>
+                <h3>{t('HelpTitle')}</h3>
+                <p>{t('HelpDescription')}</p>
               </div>
 
-              <a href={this.props.HRPortalLink || 'https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/AskHR.aspx'} target="_blank" rel="noopener noreferrer" data-interception="off" className="ask-hr-btn">Ask HR</a>
+              <a href={t('HRPortalLink')} target="_blank" rel="noopener noreferrer" data-interception="off" className="ask-hr-btn">{t('helpButtonText')}</a>
 
             </div>
 
