@@ -17,6 +17,37 @@ const downloadUrl = (site: string, fileRef: string): string =>
 const fmt = (d?: string): string =>
   d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '—';
 
+// Words in a file name that don't identify the subject of the document
+const NOISE_WORDS = ['nrs', 'firs', 'hr', 'policy', 'policies', 'procedure', 'procedures', 'version', 'final', 'draft', 'the', 'and', 'of', 'on', 'for'];
+
+// "Annual Leave.pdf" and "NRS_Annual_Leave_Procedure_v0_2.pdf" both give "annual"
+const matchKey = (fileName: string): string => {
+  const words = stripExt(fileName)
+    .toLowerCase()
+    .replace(/(^|[^a-z0-9])v\s*\d+([._ -]\d+)*(?![a-z0-9])/g, '$1') // version: v0_2, v1.0, v2
+    .split(/[^a-z0-9]+/)
+    .filter(w => w && NOISE_WORDS.indexOf(w) === -1);
+  // "leave" is optional: "Bereavement Leave" must match "Bereavement_Procedure"
+  const specific = words.filter(w => w !== 'leave');
+  return (specific.length ? specific : words).sort().join(' ');
+};
+
+// Version from the file name as a comparable number list, e.g. v0_2 -> [0, 2]
+const versionOf = (fileName: string): number[] => {
+  const m = stripExt(fileName).match(/(?:^|[^a-z0-9])v\s*(\d+(?:[._ -]\d+)*)/i);
+  return m ? m[1].split(/[._ -]/).map(Number) : [];
+};
+
+const newestFirst = (a: IPolicyDoc, b: IPolicyDoc): number => {
+  const x = versionOf(a.FileLeafRef);
+  const y = versionOf(b.FileLeafRef);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const diff = (y[i] || 0) - (x[i] || 0);
+    if (diff) return diff;
+  }
+  return 0;
+};
+
 const DlIcon = (): JSX.Element => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16" />
@@ -74,7 +105,12 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
   const domainHref = domainLink || domainPageUrl || homeUrl || siteUrl;
 
   const resources = siblings.filter(d => d.PolicyType !== 'Policies' && d.PolicyType !== 'Procedures');
-  const procedures = siblings.filter(d => d.PolicyType === 'Procedures').slice(0, 1);
+  // Procedure whose file name matches this policy's file name (latest version if several)
+  const policyKey = matchKey(policy.FileLeafRef);
+  const procedures = siblings
+    .filter(d => d.PolicyType === 'Procedures' && matchKey(d.FileLeafRef) === policyKey)
+    .sort(newestFirst)
+    .slice(0, 1);
   const ext = extOf(policy.FileLeafRef);
 
   return (
