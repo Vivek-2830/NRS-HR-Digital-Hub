@@ -139,7 +139,7 @@ export default class NrsHrDomainsWebPart extends BaseClientSideWebPart<INrsHrDom
                 this._field('faq2Question', 'Question 2', true, 'You can use {domain} for the HR domain name.'),
                 this._field('faq2Answer', 'Answer 2', true),
                 this._field('faqSeeAllText', 'Link - Text'),
-                this._field('faqSeeAllLink', 'Link - URL')
+                this._field('faqSeeAllLink', 'Link - URL',true,'https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx')
               ]
             },
             {

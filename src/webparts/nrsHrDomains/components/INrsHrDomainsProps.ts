@@ -58,7 +58,7 @@ export const HR_DEFAULTS: Required<INrsHrDomainsContent> = {
   faq2Question: 'Who do I contact about {domain}?',
   faq2Answer: 'Use Ask HR at the foot of this page to reach the People Service Portal.',
   faqSeeAllText: 'See all FAQs and the knowledge base',
-  faqSeeAllLink: '#',
+  faqSeeAllLink: 'https://firsgovng.sharepoint.com/sites/HRDigitalHub/SitePages/FAQsandKnowledgeBase.aspx',
   askBannerTitle: 'Ask HR about {domain}',
   askBannerDescription: 'Have a question this domain does not answer? Raise it through the People Service Portal.',
   askBannerBtnText: 'Open the People Service Portal',
