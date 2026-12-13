@@ -12,7 +12,7 @@ interface IResourceItem {
   url: string;         // open in browser
   downloadUrl: string; // force download
   domains: string[];   // HR Domain (lookup)
-  types: string[];     // Type (choice) - only allowed types are kept
+  types: string[];     // Type (choice) - policy files are left out
 }
 
 interface IFormsAndResourcesState {
@@ -29,9 +29,10 @@ interface IFormsAndResourcesState {
 const ALL_DOMAINS = '__all_domains__';
 const ALL_TYPES = '__all_types__';
 
-// Only these types are shown on the page and in the Type dropdown.
-// Spelling must match the choice values in SharePoint (case is ignored).
-const ALLOWED_TYPES: string[] = ['Resources', 'Checklist', 'Template', 'Guide'];
+// Any file with a type containing this text is hidden (Policy, Policies and Procedures, etc.)
+const EXCLUDED_TYPE_KEYWORD: string = 'polic';
+
+const isExcludedType = (type: string): boolean => normalize(type).indexOf(EXCLUDED_TYPE_KEYWORD) > -1;
 
 // Group naming convention: a group maps to an HR domain when its name equals the domain title.
 // If your groups look like "HR - Recruitment", set the prefix/suffix so they get stripped.
@@ -109,15 +110,13 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
     return out.sort((a, b) => a.localeCompare(b));
   }
 
-  // Returns only the allowed types, mapped to their canonical spelling
-  private getAllowedTypes(types: string[]): string[] {
+  // Returns the item's types, trimmed and without duplicates
+  private getVisibleTypes(types: string[]): string[] {
     const out: string[] = [];
     for (let i = 0; i < types.length; i++) {
-      const t = types[i].trim().toLowerCase();
-      for (let j = 0; j < ALLOWED_TYPES.length; j++) {
-        if (ALLOWED_TYPES[j].toLowerCase() === t && out.indexOf(ALLOWED_TYPES[j]) === -1) {
-          out.push(ALLOWED_TYPES[j]);
-        }
+      const t = types[i].trim();
+      if (t && out.indexOf(t) === -1) {
+        out.push(t);
       }
     }
     return out;
@@ -174,9 +173,9 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
         const r = rows[i];
         if (r.FSObjType === 1) { continue; } // skip folders
 
-        // keep only files that have at least one allowed type
-        const allowedTypes = this.getAllowedTypes(this.toArray(r[typeField]));
-        if (allowedTypes.length === 0) { continue; }
+        // skip files with no type, or with any policy type (even if they have other types too)
+        const visibleTypes = this.getVisibleTypes(this.toArray(r[typeField]));
+        if (visibleTypes.length === 0 || visibleTypes.some(isExcludedType)) { continue; }
 
         // non-owners only see items in the domains their groups map to
         const itemDomains = this.toArray(r[hrDomainField], 'Title');
@@ -195,7 +194,7 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
           url: r.FileRef,
           downloadUrl: siteUrl + '/_layouts/15/download.aspx?SourceUrl=' + encodeURIComponent(r.FileRef),
           domains: itemDomains,
-          types: allowedTypes
+          types: visibleTypes
         });
       }
 
@@ -242,6 +241,11 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
       });
     });
     const domains = this.unique(domainOptions);
+
+    // Type dropdown: only the types used by the loaded files
+    const typeOptions: string[] = [];
+    items.forEach((i) => { i.types.forEach((type) => typeOptions.push(type)); });
+    const types = this.unique(typeOptions);
     const filtered = this.getFilteredItems();
 
     return (
@@ -292,7 +296,7 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
                     onChange={(e) => this.setState({ typeFilter: e.target.value })}
                   >
                     <option value={ALL_TYPES}>{t('allTypesText')}</option>
-                    {ALLOWED_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+                    {types.map((type) => <option key={type} value={type}>{type}</option>)}
                   </select>
                 </div>
 
