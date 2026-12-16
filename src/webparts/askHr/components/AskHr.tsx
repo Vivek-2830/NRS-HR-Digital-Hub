@@ -100,13 +100,13 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
                         <h3>{item.Title}</h3>
                         <p>{item.Description}</p>
 
-                        <a
-                          href={`mailto:${item.ContactType}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {item.ContactType}
-                        </a>
+                        {[item.Title, item.ContactType].some((v: string) => v.trim().toLowerCase() === 'email hr') ? (
+                          <a href={`mailto:${item.ContactType}`}>
+                            {item.ContactType}
+                          </a>
+                        ) : (
+                          <span>{item.ContactType}</span>
+                        )}
                       </div>
                     );
                   })

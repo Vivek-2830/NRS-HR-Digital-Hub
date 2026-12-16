@@ -12,6 +12,7 @@
     background-color: #292929;
     border-bottom: 1px solid #414141;
     color: #ffffff;
+        font-family: 'Tahoma', sans-serif !important;
 }
 
 .header-container {
@@ -88,6 +89,7 @@
     background-color: #292929;
     border-bottom: 3px solid #111111;
     color: #b8b8b8;
+        font-family: 'Tahoma', sans-serif !important;
 }
 
 .footer-container {

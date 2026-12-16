@@ -163,6 +163,7 @@
     font-weight: 600;
     margin-bottom: 12px;
     color: #171717;
+    font-family: 'Tahoma', sans-serif !important;       
 }
 
 .faq-heading p {
@@ -193,6 +194,7 @@
     border: 1px solid #dedbd8;
     border-radius: 4px;
     overflow: hidden;
+    font-family: 'Tahoma', sans-serif !important;       
 }
 
 /* Accordion Header */
@@ -322,6 +324,7 @@
     font-size: 20px;
     font-weight: 500;
     color: #111111;
+    font-family: 'Tahoma', sans-serif !important;       
 }
 
 /* Question Icon */
@@ -347,6 +350,7 @@
     border-radius: 4px;
     padding: 10px 18px;
     box-sizing: border-box;
+    font-family: 'Tahoma', sans-serif !important;       
 }
 
 /* Individual Items */
@@ -415,6 +419,7 @@
     font-size: 20px;
     font-weight: 500;
     color: #111;
+    font-family: 'Tahoma', sans-serif !important;       
 }
 
 .heading-icon {
@@ -435,6 +440,7 @@
     border-radius: 5px;
     padding: 5px 18px;
     box-sizing: border-box;
+    font-family: 'Tahoma', sans-serif !important;       
 }
 
 /* Article Items */
