@@ -12,8 +12,13 @@ const BADGE: { [k: string]: string } = {
 };
 const stripExt = (n: string): string => n.replace(/\.[^/.]+$/, '');
 const extOf = (n: string): string => (n.split('.').pop() || '').toUpperCase();
-const downloadUrl = (site: string, fileRef: string): string =>
-  `${site}/_layouts/15/download.aspx?SourceUrl=${encodeURIComponent(fileRef)}`;
+// Opens the file in the browser instead of downloading it:
+// PDFs/images open in the browser viewer, Office files open in Office for the web (?web=1)
+const openUrl = (site: string, fileRef: string): string => {
+  let origin = window.location.origin;
+  try { origin = new URL(site).origin; } catch (e) { /* keep current origin */ }
+  return `${origin}${encodeURI(fileRef)}?web=1`;
+};
 const fmt = (d?: string): string =>
   d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) : '—';
 
@@ -48,9 +53,9 @@ const newestFirst = (a: IPolicyDoc, b: IPolicyDoc): number => {
   return 0;
 };
 
-const DlIcon = (): JSX.Element => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16" />
+const OpenIcon = (): JSX.Element => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   </svg>
 );
 
@@ -143,10 +148,10 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
         <div className="layout">
           <div className="main">
             <section>
-              <h3 className="section-title">Download</h3>
+              <h3 className="section-title">Documents</h3>
               <div className="downloads">
-                <a href={downloadUrl(siteUrl, policy.FileRef)} className="dl primary">
-                  <span className="icon"><DlIcon /></span>
+                <a href={openUrl(siteUrl, policy.FileRef)} className="dl primary" target="_blank" rel="noopener noreferrer" data-interception="off">
+                  <span className="icon"><OpenIcon /></span>
                   <span>
                     <span className="name" style={{ display: 'block' }}>Policy</span>
                     <span className="type">{ext}</span>
@@ -154,8 +159,8 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
                 </a>
 
                 {procedures.map(p => (
-                  <a key={p.Id} href={downloadUrl(siteUrl, p.FileRef)} className="dl">
-                    <span className="icon"><DlIcon /></span>
+                  <a key={p.Id} href={openUrl(siteUrl, p.FileRef)} className="dl" target="_blank" rel="noopener noreferrer" data-interception="off">
+                    <span className="icon"><OpenIcon /></span>
                     <span>
                       <span className="name" style={{ display: 'block' }}>Procedure</span>
                       <span className="type">{extOf(p.FileLeafRef)}</span>
@@ -170,13 +175,13 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
                 <h3 className="section-title">Resources</h3>
                 <div className="list">
                   {resources.map(r => (
-                    <a key={r.Id} href={downloadUrl(siteUrl, r.FileRef)} className="row">
+                    <a key={r.Id} href={openUrl(siteUrl, r.FileRef)} className="row" target="_blank" rel="noopener noreferrer" data-interception="off">
                       <svg className="doc" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M6 2h9l5 5v15H6z" /><path d="M9 12h8M9 16h8M9 8h3" />
                       </svg>
                       <span className="label">{r.Title || stripExt(r.FileLeafRef)}</span>
                       <span className="tag">{BADGE[r.PolicyType] || r.PolicyType}</span>
-                      <DlIcon />
+                      <OpenIcon />
                     </a>
                   ))}
                 </div>
@@ -227,7 +232,7 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
             </section>
           </div>
 
-          <aside className="control" aria-label="Document control">
+          {/* <aside className="control" aria-label="Document control">
             <h2>Document control</h2>
             <dl>
               <div className="item"><dt>Reference</dt><dd>{policy.Reference || '—'}</dd></div>
@@ -239,7 +244,7 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
               <div className="item"><dt>Next review</dt><dd>{fmt(policy.NextReview)}</dd></div>
               <div className="item"><dt>Owner</dt><dd>{policy.DocOwner || '—'}</dd></div>
             </dl>
-          </aside>
+          </aside> */}
         </div>
       </div>
     </div>
