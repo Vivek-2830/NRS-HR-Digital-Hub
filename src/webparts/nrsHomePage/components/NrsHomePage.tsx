@@ -44,7 +44,8 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
     // Returns the value set in the property pane, or the default text/link when empty
     const t = (key: keyof INrsHomePageContent): string => (this.props[key] as string) || NRS_DEFAULTS[key];
 
-  //  const BannerImageLink = this.props.bannerImageUrl || require("../assets/Banner.jpg");
+    // Banner image chosen in the property pane (empty = default image from style.css)
+    const bannerUrl: string = (this.props as INrsHomePageProps & { bannerImageUrl?: string }).bannerImageUrl || '';
 
     return (
       <div id='Homepage' style={{ backgroundColor:'#faf9f8'}}>
@@ -69,7 +70,12 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
               </p>
             </div>
 
-            <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
+            <div
+              className="hr-team-photo"
+              role="img"
+              aria-label="Human Capital Management Group team"
+              style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}
+            ></div>
 
           </div>
 

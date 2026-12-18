@@ -4,6 +4,8 @@ import { Version } from '@microsoft/sp-core-library';
 import {
   IPropertyPaneConfiguration,
   IPropertyPaneField,
+  PropertyPaneButton,
+  PropertyPaneButtonType,
   PropertyPaneTextField
 } from '@microsoft/sp-property-pane';
 import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
@@ -13,9 +15,9 @@ import * as strings from 'NrsHomePageWebPartStrings';
 import NrsHomePage from './components/NrsHomePage';
 import { INrsHomePageProps, INrsHomePageContent, NRS_DEFAULTS } from './components/INrsHomePageProps';
 import { sp } from '@pnp/sp/presets/all';
-// import {
-//   PropertyFieldFilePicker, IFilePickerResult
-// } from "@pnp/spfx-property-controls/lib/PropertyFieldFilePicker";
+import {
+  PropertyFieldFilePicker, IFilePickerResult
+} from '@pnp/spfx-property-controls/lib/PropertyFieldFilePicker';
 
 import {
   SPHttpClient,
@@ -24,8 +26,8 @@ import {
 
 export interface INrsHomePageWebPartProps extends INrsHomePageContent {
   description: string;
-  // filePickerResult: IFilePickerResult;
-  // bannerImageUrl: string;
+  filePickerResult: IFilePickerResult;
+  bannerImageUrl: string;
 }
 
 export default class NrsHomePageWebPart extends BaseClientSideWebPart<INrsHomePageWebPartProps> {
@@ -71,100 +73,48 @@ export default class NrsHomePageWebPart extends BaseClientSideWebPart<INrsHomePa
     return this.context.isServedFromLocalhost ? strings.AppLocalEnvironmentSharePoint : strings.AppSharePointEnvironment;
   }
 
-//   private async _saveBannerImage(
-//   result: IFilePickerResult
-// ): Promise<void> {
+  /**
+   * Takes the image chosen in the file picker, uploads it to Site Assets when it
+   * comes from the local computer, stores its URL in bannerImageUrl and re-renders.
+   */
+  private async _saveBannerImage(result: IFilePickerResult): Promise<void> {
+    try {
+      let imageUrl: string;
 
-//   try {
+      if (result.fileAbsoluteUrl) {
+        // Already online (SharePoint, stock image, web link): use as is
+        imageUrl = result.fileAbsoluteUrl;
+      } else {
+        // Chosen from the local computer: upload to Site Assets
+        const file: File = await result.downloadFileContent();
+        const webRelative = this.context.pageContext.web.serverRelativeUrl;
+        const folderUrl = (webRelative === '/' ? '' : webRelative) + '/SiteAssets';
 
-//     let imageUrl: string;
+        const uploaded = await sp.web
+          .getFolderByServerRelativeUrl(folderUrl)
+          .files.add(file.name, file, true);
 
-//     // Case 1: Image already exists in SharePoint
-//     if (result.fileAbsoluteUrl) {
+        imageUrl = uploaded.data.ServerRelativeUrl;
+      }
 
-//       imageUrl = result.fileAbsoluteUrl;
+      this._setBannerUrl(imageUrl);
+    } catch (error) {
+      console.error('Banner image upload error:', error);
+    }
+  }
 
-//     }
+  private _setBannerUrl(url: string): void {
+    const oldValue = this.properties.bannerImageUrl;
+    this.properties.bannerImageUrl = url;
+    this.onPropertyPaneFieldChanged('bannerImageUrl', oldValue, url);
+    this.render();
+    this.context.propertyPane.refresh();
+  }
 
-//     // Case 2: Image uploaded from local computer
-//     else {
-
-//       const fileContent: File =
-//         await result.downloadFileContent();
-
-//       const fileName = fileContent.name;
-
-//       const webUrl =
-//         this.context.pageContext.web.absoluteUrl;
-
-//       const serverRelativeUrl =
-//         this.context.pageContext.web.serverRelativeUrl;
-
-//       const siteAssetsUrl =
-//         (serverRelativeUrl === "/"
-//           ? ""
-//           : serverRelativeUrl) + "/SiteAssets";
-
-//       const safeFileName =
-//         encodeURIComponent(fileName.replace(/'/g, "''"));
-
-//       const uploadApi =
-//         `${webUrl}/_api/web/GetFolderByServerRelativeUrl('${siteAssetsUrl}')/Files/add(url='${safeFileName}',overwrite=true)`;
-
-//       const response: SPHttpClientResponse =
-//         await this.context.spHttpClient.post(
-//           uploadApi,
-//           SPHttpClient.configurations.v1,
-//           {
-//             headers: {
-//               "Accept": "application/json;odata=nometadata",
-//               "Content-Type": "application/octet-stream"
-//             },
-//             body: fileContent
-//           }
-//         );
-
-//       if (!response.ok) {
-//         throw new Error(
-//           `Image upload failed: ${response.status} ${response.statusText}`
-//         );
-//       }
-
-//       const uploadedFile = await response.json();
-
-//       const uploadedServerRelativeUrl =
-//         uploadedFile.ServerRelativeUrl ||
-//         uploadedFile.d.ServerRelativeUrl;
-
-//       const origin = webUrl.split("/").slice(0, 3).join("/");
-
-//       imageUrl = origin + uploadedServerRelativeUrl;
-
-//     }
-
-//     // Save image URL in web part properties
-//     const oldValue = this.properties.bannerImageUrl;
-
-//     this.properties.bannerImageUrl = imageUrl;
-
-//     this.onPropertyPaneFieldChanged(
-//       "bannerImageUrl",
-//       oldValue,
-//       imageUrl
-//     );
-
-//     console.log("Final Banner Image URL:", imageUrl);
-
-//     // Refresh web part
-//     this.render();
-
-//   } catch (error) {
-
-//     console.error("Banner Image Upload Error:", error);
-
-//   }
-
-// }
+  private _resetBanner = (): void => {
+    this.properties.filePickerResult = undefined as any;
+    this._setBannerUrl('');
+  }
 
   protected onThemeChanged(currentTheme: IReadonlyTheme | undefined): void {
     if (!currentTheme) {
@@ -214,6 +164,28 @@ export default class NrsHomePageWebPart extends BaseClientSideWebPart<INrsHomePa
             {
               groupName: 'Hero banner',
               groupFields: [
+                PropertyFieldFilePicker('filePickerResult', {
+                  context:this.context as any,
+                  filePickerResult: this.properties.filePickerResult,
+                  onPropertyChange: this.onPropertyPaneFieldChanged.bind(this),
+                  properties: this.properties,
+                  onSave: (result: IFilePickerResult) => {
+                    this.properties.filePickerResult = result;
+                    this._saveBannerImage(result);
+                  },
+                  onChanged: (result: IFilePickerResult) => {
+                    this.properties.filePickerResult = result;
+                  },
+                  key: 'bannerFilePicker',
+                  buttonLabel: 'Select banner image',
+                  label: 'Hero - Banner image',
+                  accepts: ['.png', '.jpg', '.jpeg', '.webp']
+                }),
+                PropertyPaneButton('resetBanner', {
+                  text: 'Reset banner to default',
+                  buttonType: PropertyPaneButtonType.Normal,
+                  onClick: this._resetBanner
+                }),
                 this._field('HRPolicieTitle', 'Hero - Eyebrow text'),
                 this._field('HRPolicieDescription', 'Hero - Title', true),
                 this._field('HRPolicieSource', 'Hero - Description', true)
