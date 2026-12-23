@@ -36,7 +36,11 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
     // Returns the value set in the property pane, or the default text/link when empty
     const t = (key: keyof IAskHrContent): string => (this.props[key] as string) || ASKHR_DEFAULTS[key];
 
+    // Banner image chosen in the property pane (empty = default image from style.css)
+    const bannerUrl: string = (this.props as IAskHrProps & { bannerImageUrl?: string }).bannerImageUrl || '';
+
     return (
+
       <>
         <section className="nrsHrDomains">
           <div className="nrsHomePage">
@@ -44,7 +48,12 @@ export default class AskHr extends React.Component<IAskHrProps, IAskHrState> {
             <div className="hr-hero-copy">
               <h1 className="hr-title">{t('heroTitle')}</h1>
             </div>
-            <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
+            <div
+              className="hr-team-photo"
+              role="img"
+              aria-label="Human Capital Management Group team"
+              style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}
+            ></div>
           </div>
         </section>
 

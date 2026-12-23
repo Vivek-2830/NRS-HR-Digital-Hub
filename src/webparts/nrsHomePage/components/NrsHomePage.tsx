@@ -71,7 +71,7 @@ export default class NrsHomePage extends React.Component<INrsHomePageProps, INrs
             </div>
 
             <div
-              className="hr-team-photo"
+              className="hr-home-team-photo"
               role="img"
               aria-label="Human Capital Management Group team"
               style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}

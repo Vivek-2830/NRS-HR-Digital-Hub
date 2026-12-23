@@ -248,6 +248,9 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
     const types = this.unique(typeOptions);
     const filtered = this.getFilteredItems();
 
+    // Banner image chosen in the property pane (empty = default image from style.css)
+    const bannerUrl: string = (this.props as IFormsAndResourcesProps & { bannerImageUrl?: string }).bannerImageUrl || '';
+
     return (
       <div id="formsandresources">
         <section className="nrsHrDomains">
@@ -256,7 +259,12 @@ export default class FormsAndResources extends React.Component<IFormsAndResource
             <div className="hr-hero-copy">
               <h1 className="hr-title">{t('heroTitle')}</h1>
             </div>
-            <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
+            <div
+              className="hr-team-photo"
+              role="img"
+              aria-label="Human Capital Management Group team"
+              style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}
+            ></div>
           </div>
         </section>
 

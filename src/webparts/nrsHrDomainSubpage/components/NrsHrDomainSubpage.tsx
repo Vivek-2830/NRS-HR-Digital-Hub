@@ -23,7 +23,7 @@ const DlIcon = (): JSX.Element => (
   </svg>
 );
 
-const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteUrl, homeUrl, domainPageUrl }) => {
+const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps & { bannerImageUrl?: string }> = ({ service, siteUrl, homeUrl, domainPageUrl, bannerImageUrl }) => {
   const policyId = parseInt(new URLSearchParams(window.location.search).get('policyId') || '0', 10);
 
   const [policy, setPolicy] = React.useState<IPolicyDoc | undefined>();
@@ -86,7 +86,12 @@ const NrsHrDomainSubpage: React.FC<INrsHrDomainSubpageProps> = ({ service, siteU
         <div className="nrsHomePage">
           <div className="hr-red-shapes"></div>
           <div className="hr-hero-copy"><h1 className="hr-title">HR Policies and Procedures</h1></div>
-          <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
+          <div
+            className="hr-team-photo"
+            role="img"
+            aria-label="Human Capital Management Group team"
+            style={bannerImageUrl ? { backgroundImage: `url("${bannerImageUrl}")` } : undefined}
+          ></div>
         </div>
       </section>
 

@@ -83,6 +83,9 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
     const groupedFAQs = this.getGroupedFAQs();
     const groupedKnowledgeFAQs = this.getKnowledgeFAQs();
 
+    // Banner image chosen in the property pane (empty = default image from style.css)
+    const bannerUrl: string = (this.props as IFaQsAndKnowledgeProps & { bannerImageUrl?: string }).bannerImageUrl || '';
+
     return (
 
       <>
@@ -92,7 +95,12 @@ export default class FaQsAndKnowledge extends React.Component<IFaQsAndKnowledgeP
             <div className="hr-hero-copy">
               <h1 className="hr-title">{t('heroTitle')}</h1>
             </div>
-            <div className="hr-team-photo" role="img" aria-label="Human Capital Management Group team"></div>
+            <div
+              className="hr-team-photo"
+              role="img"
+              aria-label="Human Capital Management Group team"
+              style={bannerUrl ? { backgroundImage: `url("${bannerUrl}")` } : undefined}
+            ></div>
           </div>
         </section>
 
